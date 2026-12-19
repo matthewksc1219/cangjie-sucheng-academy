@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="倉頡小特工">
 <meta name="description" content="專為香港小學生及 SEN 學童設計的倉頡及速成互動學習 Web App：零挫敗雙軌學習、家長本機 AI 分析、可選 AI Agent、一般／進階雙模式、繁簡英三語，永不賣廣告。">
-<meta name="version" content="P9 v9.0.0 2026-12-19">
+<meta name="version" content="P10 v10.0.0 2026-12-19">
 <meta property="og:type" content="website">
 <meta property="og:title" content="倉頡及速成小特工">
 <meta property="og:description" content="香港 SEN 兒童倉頡／速成零挫敗雙軌學習，家長本機 AI 分析跟進。">
@@ -618,6 +618,33 @@ details.card>summary{min-height:56px;display:flex;align-items:center}
 }
 @media(min-width:721px){html{scroll-padding-top:210px}main section,.card{scroll-margin-top:210px}}
 @media print{.modebar{display:none!important}}
+/* ===== P10 ===== */
+.daily-card{background:linear-gradient(135deg,#FFF6DE,#FFF0F3);border-color:#F6DCE6}
+body.eye .daily-card{background:linear-gradient(135deg,#F7EBD2,#EAF3E2)}
+.daily-flex{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.daily-ch{font-size:clamp(84px,16vw,128px);font-weight:900;line-height:1.1;background:#fff;border:3px solid var(--line);border-radius:24px;padding:8px 26px}
+.mn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin:10px 0 18px}
+.mn-card{background:var(--surface);border:2px solid var(--line);border-radius:var(--r-md);padding:14px;box-shadow:var(--shadow)}
+.mn-head{display:flex;gap:10px;align-items:center;font-size:1.2rem}
+.mn-head b{background:var(--ink);color:#fff;border-radius:10px;padding:2px 12px}
+.mn-rad{font-size:2rem;font-weight:900}
+.mn-say{font-weight:900;font-size:1.08rem}
+body.focusmode .mn-extra{display:none!important}
+.sticker-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.sticker{display:inline-flex;flex-direction:column;align-items:center;border:2px dashed var(--muted);border-radius:12px;padding:8px 14px;min-width:64px;background:#fff}
+.sticker b{font-size:1.1rem}.sticker span{font-size:1.5rem;font-weight:900}
+.popup-card{position:fixed;left:50%;transform:translateX(-50%);z-index:65;
+ bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+ width:min(640px,94vw);display:flex;gap:14px;align-items:flex-start;
+ background:var(--card);border:3px solid var(--teal);border-radius:22px;padding:16px 18px;
+ box-shadow:0 16px 40px rgba(61,49,74,.25)}
+.popup-ic{font-size:38px;line-height:1.2}
+.popup-main{flex:1;min-width:0}.popup-main p{margin:.3rem 0 .6rem}
+.bell-badge{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:999px;
+ background:#C2185B;color:#fff;font-size:.85rem;font-weight:900;margin-left:4px;padding:0 6px}
+@media(max-width:720px){#bellSlot{flex:0 0 auto}#bellSlot button{min-width:48px;padding:.35rem .45rem}.modebar .seg button{font-size:.85rem}.daily-flex{flex-direction:column;align-items:flex-start}
+ .mn-grid{grid-template-columns:1fr 1fr}.popup-card{padding:14px}}
+@media print{.popup-card{display:none!important}.mn-grid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
@@ -649,7 +676,7 @@ details.card>summary{min-height:56px;display:flex;align-items:center}
    <option value="zh-Hans">简体中文</option>
    <option value="en">English</option>
   </select>
-  <span class="version-note">P9 · v9.0.0 · 2026-12-19 · 本機 AI 分析離線可用</span>
+  <span class="version-note">P10 · v10.0.0 · 2026-12-19 · 每日一字 · 口訣卡 · 本機 AI 分析離線可用</span><span id="bellSlot"></span>
  </div>
 </header>
 <div class="wrap">
@@ -669,11 +696,12 @@ details.card>summary{min-height:56px;display:flex;align-items:center}
   <div id="printArea" class="print-area hidden"></div>
  </main>
  <p class="footer-note">出發啦，字根小特工！慢慢嚟，一步一步都係進步 🌈<br>
- <span class="small">版本 P9 · v9.0.0 · 更新日期 2026-12-19 · 一般／進階雙模式 · 繁簡英三語 · 本機 AI 分析離線可用；雲端 AI 為家長可選 · 永不賣廣告</span></p>
+ <span class="small">版本 P10 · v10.0.0 · 更新日期 2026-12-19 · 一般／進階雙模式 · 繁簡英三語 · 本機 AI 分析離線可用；雲端 AI 為家長可選 · 永不賣廣告</span></p>
  <noscript><div class="card center"><h2>需要啟用 JavaScript</h2><p>《倉頡及速成小特工》需要 JavaScript 先可以互動學習。請喺瀏覽器設定開啟 JavaScript，再重新載入。</p></div></noscript>
 </div>
 <div id="modalRoot"></div>
 <div id="toastRoot" aria-live="polite"></div>
+<div id="popupRoot"></div>
 <script>
 "use strict";
 /* ============ 資料 ============ */
@@ -844,9 +872,9 @@ if(!h.mood&&c.moodLog[d])h.mood=c.moodLog[d]}});
 ["cj","sc"].forEach(r=>{["masteredBy","weakBy","reviewBy"].forEach(k=>{Object.keys(c[k][r]||{}).forEach(ch=>{if(!DICT[ch])delete c[k][r][ch]})})});
 ["mastered","weak"].forEach(k=>{if(c[k])Object.keys(c[k]).forEach(ch=>{if(!DICT[ch])delete c[k][ch]})});
 Object.values(c.islands||{}).forEach(v=>{if(v&&Array.isArray(v.learned))v.learned=v.learned.filter(ch=>DICT[ch])});
-if(!c.levelPref)c.levelPref="初階";if(!Array.isArray(c.observations))c.observations=[];if(!c.seasonDone)c.seasonDone={};if(!c.storyRead)c.storyRead={};if(!Array.isArray(c.coopBadges))c.coopBadges=[];if(!c.coopDone)c.coopDone={};if(!Array.isArray(c.favorites))c.favorites=[];normalizeP5(c);normalizeP7(c);syncUnion(c);return c}
+if(!c.levelPref)c.levelPref="初階";if(!Array.isArray(c.observations))c.observations=[];if(!c.seasonDone)c.seasonDone={};if(!c.storyRead)c.storyRead={};if(!Array.isArray(c.coopBadges))c.coopBadges=[];if(!c.coopDone)c.coopDone={};if(!Array.isArray(c.favorites))c.favorites=[];normalizeP5(c);normalizeP7(c);normalizeP10Child(c);syncUnion(c);return c}
 if(DB.pin&&!DB.pinHash)DB.pinHash=pinHashOf(DB.pin);delete DB.pin;delete DB.parentUnlocked;if(!DB.pinHash)DB.pinHash=pinHashOf("1234");
-DB.children.forEach(normalizeChild);normalizeP9();if(!Array.isArray(DB.praise))DB.praise=["今日我欣賞你慢慢嚟，好叻！","你肯試、肯求助，我好欣賞你。"];if(!DB.teacher)DB.teacher={level:"初階",count:10,route:"cj",answers:true,weakFirst:true};normalizeDBP5();
+DB.children.forEach(normalizeChild);normalizeP9();normalizeP10();if(!Array.isArray(DB.praise))DB.praise=["今日我欣賞你慢慢嚟，好叻！","你肯試、肯求助，我好欣賞你。"];if(!DB.teacher)DB.teacher={level:"初階",count:10,route:"cj",answers:true,weakFirst:true};normalizeDBP5();
 let saveTimer=null,_saveCount=0;
 function save(){try{const copy=Object.assign({},DB);delete copy.pin;delete copy.parentUnlocked;const txt=JSON.stringify(copy);
  _saveCount++;try{const prev=localStorage.getItem(KEY);if(prev&&prev!==txt){JSON.parse(prev);localStorage.setItem(KEY+"_lastgood",prev)}}catch(_e){}
@@ -1161,7 +1189,7 @@ function finishSession(){const c=child();session.finished=true;clearInterval(fla
  if(session.mode==="season"&&session.seasonId&&session.correct>0){const th=SEASONS.find(x=>x.id===session.seasonId);
   if(th&&!c.seasonDone[th.id]){c.seasonDone[th.id]=todayStr();session.seasonNew=th;const got=addXP(c,15,"季節小任務");session.xpEarned+=got;addStars(c,3);session.starsEarned+=3;session.coinsEarned+=3}
   else if(th)session.seasonReplay=th}
- recordReplayIfNeeded(c);finishTransferIfNeeded(c);finishP7IfNeeded(c);c.sessionDone++;
+ if(session.mode==="daily"&&session.correct>0)session.dailyPraise=finishDailyChar(c);if(session.mode==="duo"&&session.correct>0){session.duoPraise=finishDuo(c);addCoins(c,2);session.coinsEarned+=2;session.starsEarned+=2}recordReplayIfNeeded(c);finishTransferIfNeeded(c);finishP7IfNeeded(c);c.sessionDone++;
 if(session.correct>0&&!session.skipGenericCard){const card={date:todayStr(),island:session.island,title:session.title,
 text:session.island>=0?STORY[session.island]:"小精靈寄嚟一張小明信片：今日你努力咗，慢慢嚟都係進步。"};
 c.sessionCards.unshift(card);c.sessionCards=c.sessionCards.slice(0,60);session.cardEarned=card}
@@ -1177,7 +1205,7 @@ function renderSummary(box){const c=child();if(session.mode==="startpoint"){rend
  if(session.seasonReplay)extra+="<p>"+session.seasonReplay.emoji+" 補玩完成，獎勵照樣有，唔會因為日期消失。</p>";
  if(session.coopBadgeNew)extra+="<p>🤝 親子合作徽章解鎖：「"+esc(session.coopBadgeNew)+"」，共同儲多 5 🪙魔法幣，唔比賽唔排名。</p>";
  if(session.flashWpm)extra+="<p>個人紀錄：完成 "+session.correct+" 題，約 "+session.flashWpm+" 字/分鐘。呢個係你自己嘅紀錄，唔使同人比。</p>";
- if(session.transferPraise)extra+="<p>"+esc(session.transferPraise)+"</p>";if(session.p7Praise)extra+="<p>"+esc(session.p7Praise)+"</p>";if(session.cardEarned&&!session.transferPraise&&!session.p7Praise)extra+="<p>💌 今節小明信片：「"+esc(session.cardEarned.text)+"」每節完成都有明信片，故事慢慢串連。</p>";
+ if(session.dailyPraise)extra+="<p>"+esc(session.dailyPraise)+"</p>";if(session.duoPraise)extra+="<p style='font-size:1.15rem'>"+esc(session.duoPraise)+"</p>";if(session.transferPraise)extra+="<p>"+esc(session.transferPraise)+"</p>";if(session.p7Praise)extra+="<p>"+esc(session.p7Praise)+"</p>";if(session.cardEarned&&!session.transferPraise&&!session.p7Praise)extra+="<p>💌 今節小明信片：「"+esc(session.cardEarned.text)+"」每節完成都有明信片，故事慢慢串連。</p>";
  box.innerHTML='<div class="card center"><div style="font-size:64px">🎉</div><h2>'+(session.islandJustDone?"島嶼完成，你好叻！":"今節完成，你好努力！")+'</h2>'
  +'<p>完成咗 <b>'+session.done+'</b> 題，今節得到 <b>'+session.xpEarned+' XP</b>、<b>⭐ '+session.starsEarned+' 成就星</b>、<b>🪙 '+session.coinsEarned+' 魔法幣</b>。</p>'
  +'<p>學到字：'+learned.map(ch=>'<span class="tag pink" style="font-size:1.2rem">'+ch+"</span>").join("")+'</p><p>學到嘅字根：'+esc(radicals||"—")+'</p>'+extra+'<p>'+pick(PRAISES)+'</p>'
@@ -1349,7 +1377,7 @@ function renderMain(){const c=child();ensureDaily(c);const xn=xpNext(c.xp),ev=ev
  +guideHTML('而家做咩：撳粉紅大掣開始今日冒險','做完去邊：小明信片 → 扭蛋收藏；攰就撳休息掣')+'<p class="muted">'+esc(nextGoalText(c))+'</p><p class="muted">💗 '+esc(aiChildPraise(c))+'</p><div class="hgroup"><button class="btn-pink btn-hero" onclick="startToday()">▶️ 開始今日冒險（'+q+' 題）</button><button class="btn-hero btn-secondary" onclick="openCalm()">🌬️ 休息吓</button></div>'
  +'<details class="hero-more"><summary>更多選擇</summary><p class="hgroup" style="margin-top:8px"><button class="btn-sm btn-teal" onclick="openSurprise()">🎁 每日小驚喜</button><button class="btn-sm" onclick="openTutorial()">🎓 新手訓練</button><button class="btn-sm" onclick="restNow()">🌙 今日做到呢度</button><button class="btn-sm" onclick="showTab(\'dict\')">🎓 課程分級</button><button class="btn-sm" onclick="openHelp()">🆘 需要幫忙</button><button class="btn-sm adv-only" onclick="showTab(\'parent\')">🤖 家長 AI 分析</button></p></details></div>'
  +'<div><div class="spirit-big '+(c.settings.anim?"bob":"")+'">'+(HATS.find(h=>h[0]===c.hat)?HATS.find(h=>h[0]===c.hat)[1]:"")+ev[1]+partner[1]+'</div><div class="speech">'+esc(c.spiritName)+" 同 "+partner[2]+"："+pick(ENCOURAGE)+'<br><span class="small muted">LV.'+xn.lv+" "+ev[2]+" · "+ev[3]+'</span></div><p class="center"><button class="btn-sm" onclick="renameSpirit()">✏️ 精靈改名</button> <button class="btn-sm" onclick="showTab(\'play\');openTool(\'spirit\')">👑 裝扮小舖</button></p></div></div>'
- +'<details class="card"><summary>🌈 更多溫和選擇（季節小島／生活打字／最愛展示）</summary>'+seasonCardHTML()+transferHomeCardHTML()+p7HomeHTML()
+ +dailyCardHTML(c)+'<details class="card"><summary>🌈 更多溫和選擇（季節小島／生活打字／最愛展示）</summary>'+seasonCardHTML()+transferHomeCardHTML()+p7HomeHTML()
  +(c.favorites.length?'<div class="card center"><h2>💗 我嘅最愛展示</h2><p>'+c.favorites.map(f=>'<span class="tag pink" style="font-size:1.25rem">'+esc(f)+'</span>').join("")+'</p><p class="small muted">喺「扭蛋收藏」展示牆可以更換最愛三件。</p></div>':'')
  +'</details>'
  +'<details class="card"'+(mood?'':' open')+'><summary>💗 今日心情 check-in'+(mood?'（今日：'+esc(mood)+'）':'')+'</summary><p class="muted">'+(mood?"今日心情：<b>"+esc(mood)+"</b>。"+(tired?"已自動轉輕鬆模式：每節最多 3 題、提示多啲、唔計時、候選字少啲。":"活動會跟住你嘅節奏，慢慢嚟。"):"話畀精靈知你今日感覺，活動會跟住調整。攰嘅時候會自動轉輕鬆模式。")+'</p><div class="moodrow">'
@@ -1365,8 +1393,8 @@ function renderMain(){const c=child();ensureDaily(c);const xn=xpNext(c.xp),ev=ev
 function renameSpirit(){modal('<h2>✏️ 精靈改名</h2><label>新名字</label><input id="spiritNameInput" value="'+esc(child().spiritName)+'" maxlength="12"><div class="hgroup" style="margin-top:12px"><button class="btn-pink" onclick="child().spiritName=document.getElementById(\'spiritNameInput\').value||\'小星\';save();closeModal();renderAll()">儲存</button><button onclick="closeModal()">取消</button></div>')}
 /* ============ 遊樂場 ============ */
 const TOOLS=[["weak","🎯","待鞏固字小步重溫","慢慢重溫，兩次完成就畢業"],["spirit","👑","精靈圖鑑與裝扮","進化、拍檔、親密度"],["flash","⚡","45 秒閃電快拆","可關計時變練習"],["basic","🏋️","基本功訓練館","鍵位快認＋首尾碼"],["flashcards","🪄","變形字形提字卡","12 張翻面卡＋PNG"],["confuse","👀","易混淆放大鏡","日／目、戈／心、竹／人"],
-["passage","📝","長文打字館","逐字拆短文"],["train","🚂","詞語小火車","4 列主題列車"],["gym","🤝","字根道館友誼賽","儲能量點亮徽章"],["bubbles","🫧","字根泡泡消消樂","輕鬆戳泡泡"],["free","🎨","自由造詞煙花","自由入字根配對"],["trace","✍️","描字小畫板","跟筆跡發光，唔評分"],["coop","👨‍👩‍👧","親子合作任務","輪流合作，共同儲徽章"],["tasks","📋","今日任務板","3 個小任務"],["season","🗓️","季節活動與節日島","全年可補玩，無限時"],["stories","📖","小精靈故事連載","12 隻精靈 × 3 章"],["listen","🎧","聽音揀字根","聽粵語，揀啱字根"],["picture","🖼️","睇圖拆字","睇圖估字，再拆碼"],["transfer","🏠","生活打字任務","打校園詞語、生活短句、自己揀嘅詞"],["typing","⌨️","短句打字館","詞語→短句→小段落，無計時"],["life","💌","生活任務卡","學校名、家人、心情、校園生活"]];
-const TOOL_GROUPS={weak:"練字根",basic:"練字根",confuse:"練字根",flashcards:"練字根",bubbles:"輕鬆玩",trace:"輕鬆玩",free:"輕鬆玩",spirit:"輕鬆玩",flash:"故事挑戰",passage:"故事挑戰",train:"故事挑戰",gym:"故事挑戰",coop:"故事挑戰",tasks:"輕鬆玩",season:"故事挑戰",stories:"故事挑戰",listen:"輕鬆玩",picture:"輕鬆玩",transfer:"故事挑戰",typing:"故事挑戰",life:"輕鬆玩"};
+["passage","📝","長文打字館","逐字拆短文"],["train","🚂","詞語小火車","4 列主題列車"],["gym","🤝","字根道館友誼賽","儲能量點亮徽章"],["bubbles","🫧","字根泡泡消消樂","輕鬆戳泡泡"],["free","🎨","自由造詞煙花","自由入字根配對"],["trace","✍️","描字小畫板","跟筆跡發光，唔評分"],["coop","👨‍👩‍👧","親子合作任務","輪流合作，共同儲徽章"],["tasks","📋","今日任務板","3 個小任務"],["season","🗓️","季節活動與節日島","全年可補玩，無限時"],["stories","📖","小精靈故事連載","12 隻精靈 × 3 章"],["listen","🎧","聽音揀字根","聽粵語，揀啱字根"],["picture","🖼️","睇圖拆字","睇圖估字，再拆碼"],["transfer","🏠","生活打字任務","打校園詞語、生活短句、自己揀嘅詞"],["typing","⌨️","短句打字館","詞語→短句→小段落，無計時"],["life","💌","生活任務卡","學校名、家人、心情、校園生活"],["mnemonic","🃏","字根口訣卡","四大家族口訣＋海報貼紙"],["duo","🤝","雙人友誼模式","輪流合作，唔計分唔排名開寶箱"]];
+const TOOL_GROUPS={weak:"練字根",basic:"練字根",confuse:"練字根",flashcards:"練字根",bubbles:"輕鬆玩",trace:"輕鬆玩",free:"輕鬆玩",spirit:"輕鬆玩",flash:"故事挑戰",passage:"故事挑戰",train:"故事挑戰",gym:"故事挑戰",coop:"故事挑戰",tasks:"輕鬆玩",season:"故事挑戰",stories:"故事挑戰",listen:"輕鬆玩",picture:"輕鬆玩",transfer:"故事挑戰",typing:"故事挑戰",life:"輕鬆玩",mnemonic:"練字根",duo:"輕鬆玩"};
 let toolFilter="全部",toolQuery="",toolSearchTimer=null;
 function debounceToolSearch(v){toolQuery=v;clearTimeout(toolSearchTimer);toolSearchTimer=setTimeout(renderToolGrid,180)}
 function renderToolGrid(){const box=document.getElementById("toolGrid");if(!box)return;
@@ -1414,7 +1442,7 @@ function openTool(name,keep){toolOpen=name;const p=document.getElementById("tool
  else if(name==="stories")renderStoriesTool(p);
  else if(name==="listen")renderListen(p);
  else if(name==="picture")renderPicture(p);
- else if(name==="transfer")renderTransfer(p);else if(name==="typing")renderTyping(p);else if(name==="life")renderLife(p);else if(name==="tasks"){const famTask=(c.p7&&c.p7.todayTask&&c.p7.todayTask.date===todayStr())?c.p7.todayTask:null;const tasks=(famTask?[["今日小任務（慢慢練一組字根朋友）",famTask.done?1:0,1]]:[]).concat([["拆字 "+effDailyGoal(c)+" 個",c.daily.correct,effDailyGoal(c)],["翻提字卡／查字典 2 次",c.daily.lookups,2],["累積 8 顆成就星",c.daily.stars,8]]);
+ else if(name==="mnemonic")renderMnemonic(p);else if(name==="duo")renderDuo(p);else if(name==="transfer")renderTransfer(p);else if(name==="typing")renderTyping(p);else if(name==="life")renderLife(p);else if(name==="tasks"){const famTask=(c.p7&&c.p7.todayTask&&c.p7.todayTask.date===todayStr())?c.p7.todayTask:null;const tasks=(famTask?[["今日小任務（慢慢練一組字根朋友）",famTask.done?1:0,1]]:[]).concat([["拆字 "+effDailyGoal(c)+" 個",c.daily.correct,effDailyGoal(c)],["翻提字卡／查字典 2 次",c.daily.lookups,2],["累積 8 顆成就星",c.daily.stars,8]]);
   p.innerHTML='<div class="card"><h2>📋 今日特工任務板</h2>'+tasks.map(t=>'<p>'+(t[1]>=t[2]?"✓":"○")+" "+t[0]+"（"+Math.min(t[1],t[2])+"/"+t[2]+')</p><div class="progressline"><i style="width:'+Math.min(100,t[1]/t[2]*100)+'%"></i></div>').join("")+'<p class="muted">做唔晒都無問題，聽日再嚟，唔會扣獎勵。</p></div>'}
  if(!keep&&p)p.scrollIntoView({behavior:c.settings.anim?"smooth":"auto"})}
 function startWeak(){const c=child();const route=c.route;
@@ -1789,7 +1817,7 @@ function renderParent(){const box=document.getElementById("tab-parent");
  const maxC=Math.max(1,...last7.map(x=>x.h.correct));
  const xpSources={};c.xpLog.forEach(l=>{xpSources[l.source]=(xpSources[l.source]||0)+l.amount});
  box.innerHTML=
- '<div class="card"><h2>🔐 家長專區</h2><p class="muted">進度強調個人進步，同自己上星期比較，唔與其他學童排名。家長區解鎖狀態唔會儲存，離開分頁會自動鎖定；匯出備份唔包含 PIN。</p><div class="hgroup"><button onclick="parentUnlocked=false;renderParent()">🔒 鎖定</button><button onclick="copySummary()">📋 複製全體子女進度摘要</button><button onclick="exportJSON()">💾 匯出 JSON 備份</button><label style="margin:0"><span class="tag amber" style="font-size:1rem;padding:.6rem 1rem">📥 匯入 JSON</span><input type="file" accept=".json" class="hidden" onchange="importJSON(this)"></label><button onclick="exportCSV()">⬇️ 匯出 CSV 學習紀錄</button></div></div>'+parentDash(c)+aiAnalysisCard(c)+(uiMode()==='advanced'?aiAgentCard(c):aiAgentTeaserCard(c))+advGroup(c)+
+ '<div class="card"><h2>🔐 家長專區</h2><p class="muted">進度強調個人進步，同自己上星期比較，唔與其他學童排名。家長區解鎖狀態唔會儲存，離開分頁會自動鎖定；匯出備份唔包含 PIN。</p><div class="hgroup"><button onclick="parentUnlocked=false;renderParent()">🔒 鎖定</button><button onclick="copySummary()">📋 複製全體子女進度摘要</button><button onclick="exportJSON()">💾 匯出 JSON 備份</button><label style="margin:0"><span class="tag amber" style="font-size:1rem;padding:.6rem 1rem">📥 匯入 JSON</span><input type="file" accept=".json" class="hidden" onchange="importJSON(this)"></label><button onclick="exportCSV()">⬇️ 匯出 CSV 學習紀錄</button></div></div>'+parentDash(c)+aiAnalysisCard(c)+p10ParentHTML(c)+(uiMode()==='advanced'?aiAgentCard(c):aiAgentTeaserCard(c))+advGroup(c)+
  '<div class="card"><h2>👨‍👩‍👧 子女檔案管理</h2><div style="overflow-x:auto"><table><tr><th>學童</th><th>等級／稱號</th><th>成就星／魔法幣</th><th>通關島嶼</th><th>掌握字</th><th>待鞏固字</th><th>操作</th></tr>'+
  DB.children.map(x=>'<tr><td><b>'+esc(x.identity.avatar+" "+x.name)+"</b><br><span class='small muted'>"+(x.route==="cj"?"倉頡":"速成")+" · XP "+x.xp+'</span></td><td>LV.'+levelOf(x.xp)+" "+evolveOf(levelOf(x.xp))[3]+"</td><td>⭐ "+x.stars+"<br>🪙 "+x.coins+"</td><td>"+ISLANDS.filter((_,i)=>islandDone(x,i)).length+" / 18</td><td>倉頡 "+Object.keys(x.masteredBy.cj).length+" 字<br>速成 "+Object.keys(x.masteredBy.sc).length+" 字</td><td>"+([...new Set([].concat(Object.keys(x.weakBy.cj),Object.keys(x.weakBy.sc)))].map(ch=>esc(ch)+' <button class="btn-sm" onclick="markMastered(\''+esc(x.id)+"','"+esc(ch)+'\')">✓熟練</button>').join(" ")||"—")+'</td><td><button class="btn-sm" onclick="editChild(\''+esc(x.id)+'\')">編輯</button></td></tr>').join("")+'</table></div>'+
  '<div class="grid g3"><div><label>新增學童名字</label><input id="newChildName" placeholder="例如：三寶"></div><div><label>路線</label><select id="newChildRoute"><option value="cj">倉頡</option><option value="sc">速成</option></select></div><div><label>&nbsp;</label><button class="btn-pink" onclick="addChild()">＋ 新增子女</button></div></div></div>'+
@@ -1828,11 +1856,11 @@ function summaryText(){return DB.children.map(x=>"【"+x.name+"】LV."+levelOf(x
 function copySummary(){const t="倉頡及速成小特工進度摘要（"+todayStr()+"）\n"+summaryText();if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast("摘要複製好啦 📋"));else modal("<h2>進度摘要</h2><textarea rows='8'>"+esc(t)+"</textarea><button class='btn-pink' onclick='closeModal()'>關閉</button>")}
 function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type:type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function exportJSON(){const copy=JSON.parse(JSON.stringify(DB));delete copy.pin;delete copy.pinHash;delete copy.parentUnlocked;stripAiKeys(copy);
- copy.exportedAt=new Date().toISOString();copy.backupVersion=9;copy.appVersion=APP_VERSION;copy.app="倉頡及速成小特工";copy.exportDate=todayStr();
- download("小特工進度備份-"+todayStr()+"-v9.json",JSON.stringify(copy,null,2),"application/json");
+ copy.exportedAt=new Date().toISOString();copy.backupVersion=10;copy.appVersion=APP_VERSION;copy.app="倉頡及速成小特工";copy.exportDate=todayStr();
+ download("小特工進度備份-"+todayStr()+"-v10.json",JSON.stringify(copy,null,2),"application/json");
  if(!DB.backupMeta)DB.backupMeta={lastExport:"",lastImport:"",remindDays:14};
  DB.backupMeta.lastExport=todayStr();save();
- const el=document.getElementById("lastExportInfo");if(el)el.textContent="最近匯出："+todayStr()+"（版本 v9，唔包含 PIN 同 AI Key）";
+ const el=document.getElementById("lastExportInfo");if(el)el.textContent="最近匯出："+todayStr()+"（版本 v10，唔包含 PIN 同 AI Key）";
  toast("JSON 備份下載好啦（唔包含 PIN 同 AI Key，檔名有日期同版本）💾")}
 function importJSON(input){const f=input.files[0];if(!f)return;f.text().then(t=>{let data;
  try{data=JSON.parse(t)}catch(e){try{localStorage.setItem(KEY+"_quarantine_"+Date.now(),t)}catch(_e){}
@@ -1844,7 +1872,7 @@ function importJSON(input){const f=input.files[0];if(!f)return;f.text().then(t=>
 function confirmImport(){try{const cur=JSON.stringify(DB);
  localStorage.setItem(KEY+"_preimport_latest",cur);
  localStorage.setItem(KEY+"_preimport_"+Date.now(),cur)}catch(_e){}
- const keepPinHash=DB.pinHash;DB=window._importData;DB.pinHash=keepPinHash;delete DB.pin;delete DB.parentUnlocked;stripAiKeys(DB);normalizeP9();parentUnlocked=false;
+ const keepPinHash=DB.pinHash;DB=window._importData;DB.pinHash=keepPinHash;delete DB.pin;delete DB.parentUnlocked;stripAiKeys(DB);normalizeP9();normalizeP10();parentUnlocked=false;
  DB.children.forEach(normalizeChild);if(!DB.children.find(c=>c.id===DB.active))DB.active=DB.children[0].id;
  if(!DB.teacher)DB.teacher={level:"初階",count:10,route:"cj",answers:true,weakFirst:true};if(!DB.rewards)DB.rewards=[];if(!DB.redemptions)DB.redemptions=[];if(!DB.praise)DB.praise=[];
  normalizeDBP5();DB.backupMeta.lastImport=todayStr();
@@ -3080,7 +3108,7 @@ function p7ReportHTML(c){
    原則：無 Key 本機分析完整可用；兒童介面只見下一小目標與具體讚賞；
    AI Agent 只喺家長專區進階模式，Key 只存裝置、匯出剔除、逐次同意先送匿名匯總；
    兒童／SEN 程式永不賣廣告。 */
-const APP_VERSION="P9 · v9.0.0";
+const APP_VERSION="P10 · v10.0.0";
 const APP_UPDATED="2026-12-19";
 function normalizeP9(){
  if(!DB.ui||typeof DB.ui!=="object")DB.ui={mode:"general",lang:"zh-Hant"};
@@ -4037,11 +4065,576 @@ function advGroup(c){
  abilityCard(c)+pilotReadyCard(c)+familyDiagCard(c)+courseMapCard(c)+teacherCard(c)+
  observationCard(c)+deviceCard()+backupCard()+compareCard()+aboutCard()+"</details>"}
 
+
+/* ===== P10：每日一字／口訣卡／自訂字表／錯字本／雙人友誼／證書／圖表／溫和 pop-up／教學中心／新版本提示 ===== */
+var APP_SEMVER="10.0.0",PAGES_URL="https://matthewksc1219.github.io/cangjie-sucheng-academy/";
+function normalizeP10Child(c){if(!c.p10||typeof c.p10!=="object")c.p10={};
+ if(!c.p10.daily||typeof c.p10.daily!=="object")c.p10.daily={date:"",ch:"",done:false,doneCount:0};
+ if(typeof c.p10.daily.doneCount!=="number")c.p10.daily.doneCount=0;
+ if(!c.p10.duo||typeof c.p10.duo!=="object")c.p10.duo={partner:"",chests:0};
+ if(typeof c.p10.duo.chests!=="number")c.p10.duo.chests=0;
+ if(!c.p10.cert||typeof c.p10.cert!=="object")c.p10.cert={name:"",milestone:""};
+ if(c.p10.chartRange!==30)c.p10.chartRange=7;return c}
+function normalizeP10(){if(!DB.p10||typeof DB.p10!=="object")DB.p10={};
+ var p=DB.p10;
+ if(!p.update||typeof p.update!=="object")p.update={lastCheck:"",latest:"",skipped:""};
+ if(!p.popup||typeof p.popup!=="object")p.popup={seen:{},mutedDate:"",quiet:false};
+ if(!p.popup.seen||typeof p.popup.seen!=="object")p.popup.seen={};
+ if(!Array.isArray(p.customLists))p.customLists=[];
+ p.customLists=p.customLists.filter(function(x){return x&&typeof x==="object"}).slice(0,20).map(function(x){
+  return{id:/^[A-Za-z0-9_-]{1,40}$/.test(x.id||"")?x.id:uid(),name:String(x.name||"自訂字表").slice(0,40),
+  date:String(x.date||todayStr()).slice(0,10),
+  known:(Array.isArray(x.known)?x.known:[]).filter(function(ch){return DICT[ch]}).slice(0,200),
+  unknown:(Array.isArray(x.unknown)?x.unknown:[]).map(function(ch){return String(ch).slice(0,2)}).filter(function(ch){return ch&&!DICT[ch]}).slice(0,200)}});
+ if(DB.children)DB.children.forEach(normalizeP10Child);return p}
+function p10(){normalizeP10();return DB.p10}
+function verCmp(a,b){var x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);
+ for(var i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0)}return 0}
+/* ---- 溫和 pop-up 系統 ---- */
+var popupQueue=[],popupCurrent=null;
+function popupQuiet(){var c=child();return !!(p10().popup.quiet||c.settings.focus||!c.settings.anim||
+ (window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))}
+function popupBlocked(){return modalOpen()||(session&&!session.finished)}
+function bellHTML(){var n=popupQueue.length+(popupCurrent?1:0);
+ return '<button class="btn-sm" id="bellBtn" onclick="openBell()" aria-label="'+
+ t3("重要事項提示","重要事项提示","Important notices")+(n?"（"+n+"）":"")+'">🔔'+
+ (n?'<span class="bell-badge">'+n+"</span>":"")+"</button>"}
+function refreshBell(){var el=document.getElementById("bellSlot");if(el)el.innerHTML=bellHTML()}
+function queuePopup(id,icon,title,body,actions){var p=p10(),t=todayStr();
+ if(p.popup.seen[id]===t)return false;
+ if(popupQueue.some(function(x){return x.id===id})||(popupCurrent&&popupCurrent.id===id))return false;
+ popupQueue.push({id:id,icon:icon,title:title,body:body,actions:actions||[]});
+ refreshBell();maybeShowPopup();return true}
+function maybeShowPopup(){if(popupCurrent||!popupQueue.length)return;
+ if(popupQuiet()||p10().popup.mutedDate===todayStr()||popupBlocked()){refreshBell();return}
+ popupCurrent=popupQueue.shift();renderPopupCard()}
+function renderPopupCard(){var root=document.getElementById("popupRoot");if(!root||!popupCurrent)return;
+ var x=popupCurrent;
+ root.innerHTML='<div class="popup-card" role="status" aria-label="'+esc(x.title)+'">'+
+ '<div class="popup-ic" aria-hidden="true">'+x.icon+'</div><div class="popup-main"><b>'+esc(x.title)+
+ '</b><p>'+esc(x.body)+'</p><div class="hgroup">'+
+ x.actions.map(function(a,i){return '<button class="btn-sm '+(i===0?"btn-teal":"")+
+  '" onclick="popupAction('+i+')">'+esc(a.label)+"</button>"}).join("")+
+ '<button class="btn-sm" onclick="dismissPopup(false)">'+t3("知道啦","知道了","Got it")+'</button>'+
+ '<button class="btn-sm btn-ghost" onclick="dismissPopup(true)">'+
+ t3("今日不再彈","今天不再弹","No more today")+"</button></div></div></div>";
+ refreshBell()}
+function popupAction(i){var x=popupCurrent;if(!x)return;var a=x.actions[i];
+ dismissPopup(false);if(a&&a.fn)a.fn()}
+function dismissPopup(muteToday){var x=popupCurrent;popupCurrent=null;
+ if(x)p10().popup.seen[x.id]=todayStr();
+ if(muteToday)p10().popup.mutedDate=todayStr();
+ save();var root=document.getElementById("popupRoot");if(root)root.innerHTML="";
+ refreshBell();setTimeout(maybeShowPopup,600)}
+function openBell(){if(popupCurrent){renderPopupCard();
+  var el=document.querySelector(".popup-card");if(el)el.scrollIntoView({behavior:"smooth",block:"end"});return}
+ if(!popupQueue.length){toast(t3("暫時無重要事項，安心慢慢嚟 🔔","暂时没有重要事项，安心慢慢来 🔔",
+  "No important notices right now 🔔"));return}
+ popupCurrent=popupQueue.shift();renderPopupCard()}
+function setPopupQuiet(v){p10().popup.quiet=!!v;save();refreshBell();
+ toast(v?t3("安靜模式：重要事項只顯示鈴鐺，唔自動彈 🔔","安静模式：重要事项只显示铃铛，不自动弹 🔔",
+ "Quiet mode: notices only show on the bell 🔔")
+ :t3("溫和提示開返：底部小卡，唔遮答題 🌈","温和提示已开：底部小卡，不遮答题 🌈",
+ "Gentle notices on: bottom card, never covers questions 🌈"));maybeShowPopup()}
+function p10DailyNotices(){var c=child(),due=dueReviews(c,c.route).length;
+ if(due)queuePopup("review-"+c.id,"🌱",t3("有字到咗輕輕重溫嘅日子","有字到了轻轻重温的日子","Some characters are ready for gentle review"),
+  t3("有 "+due+" 個字等你，今日冒險會先溫和出現 1–2 個，唔使一次做晒。",
+     "有 "+due+" 个字等你，今天冒险会先温和出现 1–2 个，不用一次做完。",
+     due+" character(s) are ready; today's adventure shows 1–2 gently first."),
+  [{label:t3("去主線","去主线","Go home"),fn:function(){showTab("main")}}]);
+ try{if(typeof backupOverdue==="function"&&backupOverdue())
+  queuePopup("backup","💾",t3("備份提醒","备份提醒","Backup reminder"),
+   t3("好耐無匯出備份啦，家長有空時去家長專區匯出一次，進度更安心。",
+      "很久没导出备份了，家长有空时去家长专区导出一次，进度更安心。",
+      "No backup exported for a while — parents can export one in the parent zone."),
+   [{label:t3("去家長專區","去家长专区","Parent zone"),fn:function(){showTab("parent")}}])}catch(e){}
+ if(c.daily.correct>=10)queuePopup("rest-"+c.id,"🌬️",t3("休息建議","休息建议","Rest suggestion"),
+  t3("今日已經好努力，望吓遠處、飲啖水，休息都係進步嘅一部分。",
+     "今天已经很努力，望望远处、喝口水，休息也是进步的一部分。",
+     "Great effort today — look far away, drink some water; rest is progress too."),
+  [{label:t3("休息吓","休息一下","Take a rest"),fn:function(){openCalm()}}])}
+/* ---- 新版本提示 ---- */
+function checkUpdate(manual){var p=p10();
+ if(!navigator.onLine){if(manual)toast(t3("而家離線，唔使驚：離線照樣玩得，有網絡先再檢查新版 🌈",
+  "现在离线，不用担心：离线照样玩，有网络再检查新版 🌈",
+  "Offline right now — everything still works; check again when online 🌈"));return}
+ if(!manual&&p.update.lastCheck===todayStr())return;
+ p.update.lastCheck=todayStr();save();
+ fetch(PAGES_URL+"?check="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()})
+ .then(function(html){var m=html.match(/v(\d+\.\d+\.\d+)/);var latest=m?m[1]:"";
+  if(latest){p.update.latest=latest;save()}
+  if(latest&&verCmp(latest,APP_SEMVER)>0&&p.update.skipped!==latest){
+   queuePopup("update-"+latest,"🆕",t3("有新版本 v"+latest,"有新版本 v"+latest,"New version v"+latest),
+    t3("而家用緊 v"+APP_SEMVER+"。更新唔會唔見進度，進度一直存喺裝置入面。",
+       "现在用的是 v"+APP_SEMVER+"。更新不会不见进度，进度一直存在装置里。",
+       "You are on v"+APP_SEMVER+". Updating keeps all progress on this device."),
+    [{label:t3("一撳更新","一按更新","Update now"),fn:function(){applyUpdate(latest)}},
+     {label:t3("稍後","稍后","Later"),fn:function(){}},
+     {label:t3("跳過呢個版本","跳过这个版本","Skip this version"),
+      fn:function(){p10().update.skipped=latest;save()}}]);
+   if(manual)openBell()}
+  else if(manual)toast(t3("已經係最新版 v"+APP_SEMVER+"，安心慢慢嚟 ✅",
+   "已经是最新版 v"+APP_SEMVER+"，安心慢慢来 ✅","Already on the latest version v"+APP_SEMVER+" ✅"));
+  var el=document.getElementById("updateInfo");if(el)el.textContent=updateInfoText()})
+ .catch(function(){if(manual)toast(t3("暫時檢查唔到新版（可能離線或網絡慢），唔影響學習 🌈",
+  "暂时检查不到新版（可能离线或网络慢），不影响学习 🌈",
+  "Could not check for updates (offline or slow network); learning is unaffected 🌈"))})}
+function applyUpdate(latest){var u=PAGES_URL+"?v="+encodeURIComponent(latest||"");try{window.open(u,"_blank","noopener")}catch(e){toast(u)}}
+function updateInfoText(){var p=p10();
+ return t3("目前版本 v"+APP_SEMVER+"（"+APP_UPDATED+"）","目前版本 v"+APP_SEMVER+"（"+APP_UPDATED+"）",
+ "Current version v"+APP_SEMVER+" ("+APP_UPDATED+")")+
+ (p.update.latest?t3(" · 線上最新 v"+p.update.latest," · 线上最新 v"+p.update.latest,
+ " · Latest online v"+p.update.latest):"")+
+ (p.update.lastCheck?t3(" · 上次檢查 "+p.update.lastCheck," · 上次检查 "+p.update.lastCheck,
+ " · Last checked "+p.update.lastCheck):"")}
+/* ---- 每日一字 ---- */
+function dailyChar(){var t=todayStr(),h=0;
+ for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;
+ var pool=CHARS.filter(function(e){return e.st!=="P"});
+ return pool[h%pool.length]}
+function dailySentence(e){for(var i=0;i<WORDS.length;i++)for(var j=0;j<WORDS[i][2].length;j++)
+  if(WORDS[i][2][j].indexOf(e.ch)>=0)return "「"+WORDS[i][2][j]+"」入面有「"+e.ch+"」字。";
+ return "今日認識「"+e.ch+"」字，慢慢讀出嚟。"}
+function dailyCardHTML(c){normalizeP10Child(c);var e=dailyChar(),t=todayStr();
+ var done=c.p10.daily.date===t&&c.p10.daily.done;
+ return '<div class="card daily-card"><h2>🌞 '+t3("每日一字","每日一字","Character of the day")+
+ ' <span class="small muted">'+t+"</span></h2>"+
+ '<div class="daily-flex"><div class="daily-ch" aria-label="今日一字 '+e.ch+'">'+e.ch+"</div><div>"+
+ "<p><b>"+t3("拆碼","拆码","Codes")+"：</b>"+codeRadicals(e.code)+"（"+e.code+"） · "+
+ t3("速成","速成","Sucheng")+" "+quickCode(e)+"<br><b>"+
+ t3("粵拼","粤拼","Jyutping")+"：</b>"+esc(e.jp)+"<br>"+esc(dailySentence(e))+"</p>"+
+ (done?'<p class="tag">💌 '+t3("今日完成咗，明信片已寄出，你好叻！錯過唔扣、唔追，聽日再嚟。",
+   "今天完成了，明信片已寄出，你很棒！错过不扣、不追，明天再来。",
+   "Done today — postcard sent, well done! Missing a day never deducts or chases.")+"</p>"
+  :'<p class="muted">'+t3("完成有具體讚賞同明信片；錯過唔扣星、唔追趕，邊日嚟都歡迎。",
+   "完成有具体赞赏和明信片；错过不扣星、不追赶，哪天来都欢迎。",
+   "Finish for specific praise and a postcard; missing a day never deducts.")+"</p>")+
+ '<p class="hgroup"><button class="btn-pink" onclick="startDailyChar()">▶️ '+
+ (done?t3("再練一次","再练一次","Practise again"):t3("開始今日一字","开始今日一字","Start today's character"))+
+ '</button><button onclick="speakDailyChar()">🔊 '+t3("朗讀","朗读","Read aloud")+"</button></p>"+
+ "</div></div></div>"}
+function speakDailyChar(){var e=dailyChar();
+ speak("今日一字："+e.ch+"。粵拼 "+e.jp+"。拆碼："+codeRadicals(e.code)+"。"+dailySentence(e))}
+function startDailyChar(){var e=dailyChar();
+ startSession({mode:"daily",queue:[e.ch],title:"🌞 每日一字「"+e.ch+"」",container:"mainStage"})}
+function finishDailyChar(c){normalizeP10Child(c);var t=todayStr(),e=dailyChar();
+ if(c.p10.daily.date===t&&c.p10.daily.done)return "";
+ c.p10.daily={date:t,ch:e.ch,done:true,doneCount:(c.p10.daily.doneCount||0)+1};
+ c.sessionCards.unshift({date:t,island:-1,title:"🌞 每日一字「"+e.ch+"」",
+  text:"每日一字明信片：你今日認真拆咗「"+e.ch+"」（"+codeRadicals(e.code)+
+  "），一步一步嚟，好叻！錯過嘅日子唔會扣，聽日再見。"});
+ c.sessionCards=c.sessionCards.slice(0,60);
+ return "💌 每日一字完成：「"+e.ch+"」拆得好認真，明信片寄出啦！"}
+/* ---- 字根口訣卡 ---- */
+function mnemonicData(){return{
+ A:["日出東方紅","圓圓太陽入面一橫","明"],B:["月亮彎彎掛天邊","彎月兩點像眼睛","朋"],
+ C:["金光閃閃好貴重","人字頭下兩點金","針"],D:["木頭直直企樹林","一豎穿過十字木","林"],
+ E:["水流彎彎去大海","中間一豎水花濺","河"],F:["火苗跳跳暖笠笠","兩點火花向上升","炎"],
+ G:["土堆一層又一層","十字加一橫係土","地"],H:["竹子一節又一節","兩枝竹葉向上生","筆"],
+ I:["戈係古代兵器","斜鉤一點好威風","武"],J:["十隻手指數清楚","一橫一豎十字路","早"],
+ K:["大字張開手腳企","人字加一橫變大","天"],L:["中間企正唔偏心","口字中間一豎穿","中"],
+ M:["一條直線最簡單","一橫就係一","二"],N:["弓箭拉滿射得遠","彎彎弓身有彈性","張"],
+ O:["人字兩腳企得穩","一撇一捺係人","今"],P:["心臟跳跳有感情","臥鉤三點係心","想"],
+ Q:["手掌張開幫到人","橫折鉤加一豎","打"],R:["口字四方講說話","方方正正一張口","唱"],
+ S:["尸字像間小屋頂","屋頂下面有身體","屋"],T:["廿字兩十拼埋一齊","兩邊豎線連住橫","草"],
+ U:["山峰高高企雲邊","三座山峰連住企","岩"],V:["女字交叉好優雅","撇捺交叉一橫穿","好"],
+ W:["田地四方有十字","方框入面十字路","男"],X:["難字特別要記住","難拆嘅字搵難幫手","難"],
+ Y:["卜字一點定方向","一豎加一點占卜","占"],Z:["標點符號幫斷句","句號逗號用 Z 入","。"]}}
+function mnemonicExample(k){var ex=mnemonicData()[k][2];
+ if(DICT[ex]&&DICT[ex].code.indexOf(k)>=0)return ex;
+ var f=CHARS.find(function(e){return e.code.indexOf(k)>=0});return f?f.ch:ex}
+function mnemonicFamilies(){return[["哲理系","ABCDEFG","🌞"],["筆畫系","HIJKLMN","✏️"],
+ ["人身系","OPQR","🧍"],["字形系","STUVWXY","🧩"],["標點系","Z","。"]]}
+function mnemonicCardHTML(k){var d=mnemonicData()[k],ex=mnemonicExample(k);
+ return '<div class="mn-card"><div class="mn-head"><b>'+k+'</b><span class="mn-rad">'+RAD[k]+
+ '</span></div><p class="mn-say">「'+d[0]+'」</p><p class="mn-extra small muted">'+d[1]+
+ "<br>"+t3("例字","例字","Example")+"：<b style='font-size:1.3em'>"+ex+"</b>"+
+ (DICT[ex]?"（"+DICT[ex].code+"）":"")+'</p><button class="btn-sm" onclick="speakMnemonic(\''+k+
+ '\')">🔊 '+t3("朗讀","朗读","Read")+"</button></div>"}
+function speakMnemonic(k){var d=mnemonicData()[k];
+ speak(k+"，"+RAD[k]+"。口訣："+d[0]+"。"+d[1]+"。例字："+mnemonicExample(k))}
+function speakMnemonicFamily(fam){var f=mnemonicFamilies().find(function(x){return x[0]===fam});
+ if(!f)return;speak(fam+"口訣："+f[1].split("").map(function(k){
+  return k+" "+RAD[k]+"，"+mnemonicData()[k][0]}).join("。"))}
+function renderMnemonic(p){p.innerHTML='<div class="card"><h2>🃏 '+
+ t3("字根口訣卡","字根口诀卡","Radical mnemonic cards")+"</h2><p class='muted'>"+
+ t3("26 個字根分四大家族（哲理／筆畫／人身／字形）加 Z 標點。每張有口訣、形狀聯想同例字，可朗讀；專注模式會自動簡化，只留口訣。",
+ "26 个字根分四大家族（哲理／笔画／人身／字形）加 Z 标点。每张有口诀、形状联想和例字，可朗读；专注模式会自动简化，只留口诀。",
+ "26 radicals in four families plus Z punctuation. Each card has a mnemonic, shape image and example; focus mode simplifies to mnemonics only.")+
+ '</p><p class="hgroup"><button class="btn-teal" onclick="printMnemonicPoster()">🖨️ '+
+ t3("列印 A4 海報","列印 A4 海报","Print A4 poster")+
+ '</button><button onclick="printMnemonicStickers()">🏷️ '+
+ t3("鍵盤貼紙版","键盘贴纸版","Keyboard stickers")+"</button></p>"+
+ mnemonicFamilies().map(function(f){
+  return "<h3>"+f[2]+" "+famLabel(f[0])+"（"+f[1][0]+"–"+f[1][f[1].length-1]+
+  '） <button class="btn-sm" onclick="speakMnemonicFamily(\''+f[0]+'\')">🔊 '+
+  t3("朗讀成個家族","朗读整个家族","Read family")+'</button></h3><div class="mn-grid">'+
+  f[1].split("").map(mnemonicCardHTML).join("")+"</div>"}).join("")+"</div>"}
+function printMnemonicPoster(){var area=document.getElementById("printArea");
+ area.classList.remove("hidden");
+ area.innerHTML='<div class="card worksheet"><h2>🃏 字根口訣海報（A4）</h2>'+
+ '<p>倉頡及速成小特工 · 四大家族口訣，貼喺書桌旁邊慢慢睇。</p>'+
+ mnemonicFamilies().map(function(f){return "<h3>"+f[2]+" "+f[0]+"</h3><div class='mn-grid'>"+
+  f[1].split("").map(function(k){var d=mnemonicData()[k];
+   return "<div class='mn-card'><div class='mn-head'><b>"+k+"</b><span class='mn-rad'>"+RAD[k]+
+   "</span></div><p class='mn-say'>「"+d[0]+"」</p><p class='small muted'>"+d[1]+
+   "<br>例字：<b>"+mnemonicExample(k)+"</b></p></div>"}).join("")+"</div>"}).join("")+
+ '<p class="no-print"><button class="btn-pink" onclick="printArea(\'ws\')">🖨️ '+
+ t3("預覽海報（瀏覽器列印）","预览海报（浏览器列印）","Preview poster (browser print)")+
+ '</button> <button onclick="closePrintPreview()">'+t3("關閉預覽","关闭预览","Close preview")+
+ "</button></p></div>";area.scrollIntoView({behavior:"smooth"})}
+function printMnemonicStickers(){var rows=["QWERTYUIOP","ASDFGHJKL","ZXCVBNM"];
+ var area=document.getElementById("printArea");area.classList.remove("hidden");
+ area.innerHTML='<div class="card worksheet"><h2>🏷️ 鍵盤貼紙版</h2>'+
+ '<p>剪出嚟貼喺鍵盤上面，字母配字根，一眼就認到。</p>'+
+ rows.map(function(r){return '<div class="sticker-row">'+r.split("").map(function(k){
+  return '<span class="sticker"><b>'+k+"</b><span>"+RAD[k]+"</span></span>"}).join("")+"</div>"}).join("")+
+ '<p class="no-print"><button class="btn-pink" onclick="printArea(\'ws\')">🖨️ '+
+ t3("預覽貼紙（瀏覽器列印）","预览贴纸（浏览器列印）","Preview stickers (browser print)")+
+ '</button> <button onclick="closePrintPreview()">'+t3("關閉預覽","关闭预览","Close preview")+
+ "</button></p></div>";area.scrollIntoView({behavior:"smooth"})}
+/* ---- 親子雙人友誼模式 ---- */
+function renderDuo(p){var c=child();normalizeP10Child(c);
+ p.innerHTML='<div class="card"><h2>🤝 '+t3("親子雙人友誼模式","亲子双人友谊模式","Two-player friendship mode")+
+ "</h2><p>"+t3("兩個人輪流合作拆字，共同完成目標，唔計分、唔排名。完成一齊開寶箱，獎勵係共同嘅。",
+ "两个人轮流合作拆字，共同完成目标，不计分、不排名。完成一起开宝箱，奖励是共同的。",
+ "Take turns cooperating on characters toward a shared goal — no scores, no ranking. Finish together to open the treasure chest.")+
+ "</p><p>🎁 "+t3("已一齊開過寶箱","已一起开过宝箱","Treasure chests opened together")+"：<b>"+
+ c.p10.duo.chests+"</b></p>"+
+ '<label>'+t3("拍檔名字（家長／兄弟姊妹／朋友）","拍档名字（家长／兄弟姐妹／朋友）","Partner name")+
+ '</label><input id="duoName" maxlength="12" value="'+esc(c.p10.duo.partner||"家長")+'">'+
+ '<label>'+t3("共同目標題數","共同目标题数","Shared goal (questions)")+
+ '</label><select id="duoGoal"><option>4</option><option selected>6</option><option>8</option></select>'+
+ '<p class="hgroup"><button class="btn-pink btn-hero" onclick="startDuo()">▶️ '+
+ t3("開始合作拆字","开始合作拆字","Start cooperating")+"</button></p>"+
+ '<p class="small muted">'+t3("輪到邊個，畫面會溫和提示；邊個答都係一齊嘅進步，求助一樣值得讚。",
+ "轮到谁，画面会温和提示；谁答都是一起的进步，求助一样值得赞。",
+ "The screen gently shows whose turn it is; every answer is shared progress.")+
+ '</p></div><div class="stagebox" id="toolStage"></div>'}
+function startDuo(){var c=child();normalizeP10Child(c);
+ var el=document.getElementById("duoName"),g=document.getElementById("duoGoal");
+ var partner=(el&&el.value.trim())||"家長";c.p10.duo.partner=partner;save();
+ var n=g?+g.value||6:6;
+ startSession({mode:"duo",queue:familiarFirst(c,n),title:"🤝 雙人友誼合作（共同目標 "+n+" 題）",
+  players:[c.name,partner],container:"toolStage"})}
+function finishDuo(c){normalizeP10Child(c);c.p10.duo.chests++;
+ c.coopStars+=2;if(!c.coopBadges.includes("雙人友誼寶箱"))c.coopBadges.push("雙人友誼寶箱");
+ addStars(c,2);
+ return "🎁 寶箱開啦！兩個人一齊完成共同目標，唔計分唔排名，友誼最珍貴。共同獎勵 +2 ⭐🪙，徽章「雙人友誼寶箱」。"}
+/* ---- 校本／自訂字表 ---- */
+function parseCustomChars(text){var seen={},out=[];
+ String(text||"").split("").forEach(function(ch){
+  if(/[\u4e00-\u9fff]/.test(ch)&&!seen[ch]){seen[ch]=1;out.push(ch)}});
+ return out.slice(0,300)}
+function customListCard(c){if(uiMode()!=="advanced")
+  return '<div class="card adv-note"><h2>🏫 '+t3("校本／自訂字表","校本／自订字表","School / custom word lists")+
+  "</h2><p class='muted'>"+t3("呢個係進階模式家長／老師工具：切換到進階模式就可以匯入校本字表。",
+  "这是进阶模式家长／老师工具：切换到进阶模式就可以导入校本字表。",
+  "An advanced-mode parent/teacher tool: switch to Advanced to import school word lists.")+"</p></div>";
+ var lists=p10().customLists;
+ return '<div class="card"><h2>🏫 '+t3("校本／自訂字表匯入（進階）","校本／自订字表导入（进阶）",
+ "School / custom word list import (advanced)")+"</h2><p class='muted'>"+
+ t3("貼上文字或匯入 CSV／文字檔，逐字同已核對字庫對照。未核對字會清楚標示，唔會亂派碼；字表只存呢部裝置。",
+ "贴上文字或导入 CSV／文字档，逐字和已核对字库对照。未核对字会清楚标示，不会乱派码；字表只存这部装置。",
+ "Paste text or import a CSV/text file; each character is checked against the verified dictionary. Unverified characters are clearly marked and never given guessed codes; lists stay on this device.")+
+ '</p><label>'+t3("字表名稱","字表名称","List name")+
+ '</label><input id="customName" maxlength="40" placeholder="'+
+ t3("例如：小三中文默書第 5 課","例如：小三中文默书第 5 课","e.g. P3 Chinese dictation unit 5")+'">'+
+ '<label>'+t3("貼上字表（詞語、句子、CSV 都得）","贴上字表（词语、句子、CSV 都可以）","Paste list (words, sentences or CSV)")+
+ '</label><textarea id="customText" rows="4" placeholder="'+
+ t3("例如：學校,老師,朋友 或者直接貼課文","例如：学校,老师,朋友 或者直接贴课文","e.g. paste words or a passage")+'"></textarea>'+
+ '<p class="hgroup"><button class="btn-teal" onclick="importCustomText()">📥 '+
+ t3("對照字庫並儲存","对照字库并保存","Check & save")+
+ '</button><label style="margin:0"><span class="tag amber" style="font-size:1rem;padding:.6rem 1rem">📂 '+
+ t3("匯入 CSV／文字檔","导入 CSV／文字档","Import CSV / text file")+
+ '</span><input type="file" accept=".csv,.txt,text/csv,text/plain" class="hidden" onchange="importCustomFile(this)"></label></p>'+
+ '<div id="customResult"></div>'+
+ (lists.length?"<h3>"+t3("已儲存字表","已保存字表","Saved lists")+"</h3>"+lists.map(function(L){
+  return '<div class="p7-card" style="margin:10px 0"><b>'+esc(L.name)+"</b> <span class='small muted'>"+
+  L.date+"</span><p>"+L.known.map(function(ch){return '<span class="known-chip">'+ch+
+   "<small>"+DICT[ch].code+"／"+quickCode(DICT[ch])+"</small></span>"}).join("")+
+  L.unknown.map(function(ch){return '<span class="unknown-chip">'+esc(ch)+"<small>"+
+   t3("未核對，唔派碼","未核对，不派码","Unverified — no code assigned")+"</small></span>"}).join("")+
+  '</p><p class="hgroup"><button class="btn-sm btn-pink" onclick="startCustomPractice(\''+L.id+
+  '\')" '+(L.known.length?"":"disabled")+">▶️ "+t3("生成自訂練習","生成自订练习","Custom practice")+
+  '</button><button class="btn-sm" onclick="customWorksheet(\''+L.id+'\')">🖨️ '+
+  t3("工作紙","工作纸","Worksheet")+'</button><button class="btn-sm" onclick="deleteCustomList(\''+
+  L.id+'\')">🗑️ '+t3("刪除","删除","Delete")+"</button></p></div>"}).join("")
+  :'<p class="muted">'+t3("暫時未有自訂字表。","暂时未有自订字表。","No custom lists yet.")+"</p>")+"</div>"}
+function saveCustomList(name,text){var chars=parseCustomChars(text);
+ if(!chars.length){toast(t3("搵唔到中文字，請貼上字表再試 🌈","找不到中文字，请贴上字表再试 🌈",
+  "No Chinese characters found — paste a list and try again 🌈"));return null}
+ var known=chars.filter(function(ch){return DICT[ch]});
+ var unknown=chars.filter(function(ch){return !DICT[ch]});
+ var L={id:uid(),name:(name||"").trim()||t3("自訂字表","自订字表","Custom list"),
+  date:todayStr(),known:known,unknown:unknown};
+ p10().customLists.unshift(L);p10().customLists=p10().customLists.slice(0,20);save();
+ return L}
+function importCustomText(){var n=document.getElementById("customName"),
+ t=document.getElementById("customText");
+ var L=saveCustomList(n?n.value:"",t?t.value:"");if(!L)return;
+ renderParent();
+ toast(t3("字表儲存好啦：已核對 "+L.known.length+" 字，未核對 "+L.unknown.length+" 字（已標示，唔派碼）🏫",
+ "字表保存好了：已核对 "+L.known.length+" 字，未核对 "+L.unknown.length+" 字（已标示，不派码）🏫",
+ "List saved: "+L.known.length+" verified, "+L.unknown.length+" unverified (marked, no codes guessed) 🏫"))}
+function importCustomFile(input){var f=input.files[0];if(!f)return;
+ f.text().then(function(t){var n=document.getElementById("customName");
+  var L=saveCustomList((n&&n.value)||f.name.replace(/\.(csv|txt)$/i,""),t);if(!L)return;
+  renderParent();
+  toast(t3("檔案字表匯入好啦：已核對 "+L.known.length+" 字，未核對 "+L.unknown.length+" 字 🏫",
+  "档案字表导入好了：已核对 "+L.known.length+" 字，未核对 "+L.unknown.length+" 字 🏫",
+  "File imported: "+L.known.length+" verified, "+L.unknown.length+" unverified 🏫"))})}
+function deleteCustomList(id){p10().customLists=p10().customLists.filter(function(x){return x.id!==id});
+ save();renderParent();toast(t3("字表已刪除 🗑️","字表已删除 🗑️","List deleted 🗑️"))}
+function findCustomList(id){return p10().customLists.find(function(x){return x.id===id})}
+function startCustomPractice(id){var L=findCustomList(id);if(!L||!L.known.length)return;
+ showTab("play");openTool("weak",true);
+ startSession({mode:"custom",queue:shuffle(L.known).slice(0,Math.min(10,L.known.length)),
+  title:"🏫 自訂練習「"+L.name+"」",container:"toolStage"})}
+function customWorksheet(id){var L=findCustomList(id);if(!L)return;
+ var area=document.getElementById("printArea");area.classList.remove("hidden");
+ area.innerHTML='<div class="card worksheet"><h2>✏️ '+esc(L.name)+
+ ' 工作紙</h2><p>姓名：'+esc(child().name)+"　日期："+todayStr()+
+ "　慢慢嚟，寫低每個字嘅字根。</p><div class='ws-grid'>"+
+ L.known.map(function(ch){return '<div class="ws-cell"><div class="ch">'+ch+
+  "</div><p>倉頡：＿＿＿＿<br>速成：＿＿</p></div>"}).join("")+"</div>"+
+ (L.unknown.length?"<p>⚠️ 未核對字（唔派碼，請老師核對）："+L.unknown.map(esc).join("、")+"</p>":"")+
+ '<div class="ws-answers"><h3>答案頁（家長／老師保管）</h3><p>'+
+ L.known.map(function(ch){return ch+"：倉頡 "+DICT[ch].code+"／速成 "+quickCode(DICT[ch])}).join("　")+
+ '</p></div><p class="no-print"><button class="btn-pink" onclick="printArea(\'ws\')">🖨️ '+
+ t3("預覽工作紙（瀏覽器列印）","预览工作纸（浏览器列印）","Preview worksheet (browser print)")+
+ '</button> <button onclick="closePrintPreview()">'+t3("關閉預覽","关闭预览","Close preview")+
+ "</button></p></div>";area.scrollIntoView({behavior:"smooth"})}
+/* ---- 錯字本 ---- */
+function mistakeChars(c){return [...new Set([].concat(Object.keys(c.weakBy.cj),Object.keys(c.weakBy.sc)))]
+ .filter(function(ch){return DICT[ch]})
+ .sort(function(a,b){return ((c.weakBy[c.route][b]||{}).count||0)-((c.weakBy[c.route][a]||{}).count||0)})}
+function mistakeBookCard(c){var chars=mistakeChars(c);
+ return '<div class="card"><h2>📕 '+t3("錯字本（待鞏固字）","错字本（待巩固字）","Mistake book (characters to strengthen)")+
+ "</h2>"+(chars.length?"<p>"+t3("自動整理咗 "+chars.length+" 個待鞏固字：大字、拆碼留空俾填，附答案頁。家長確認先列印。",
+ "自动整理了 "+chars.length+" 个待巩固字：大字、拆码留空填写，附答案页。家长确认才列印。",
+ chars.length+" character(s) collected: big print, blank code lines to fill, answer page included. Parents confirm before printing.")+
+ "</p><p>"+chars.map(function(ch){return '<span class="tag pink" style="font-size:1.3rem">'+ch+"</span>"}).join("")+
+ '</p><p class="hgroup"><button class="btn-amber" onclick="confirmMistakeBook()">🖨️ '+
+ t3("家長確認，預覽錯字本","家长确认，预览错字本","Parent confirm & preview")+"</button></p>"
+ :'<p class="muted">'+t3("暫時無待鞏固字，錯字本係空嘅，好叻！🌈","暂时无待巩固字，错字本是空的，很棒！🌈",
+ "No characters to strengthen right now — the mistake book is empty, well done! 🌈")+"</p>")+"</div>"}
+function confirmMistakeBook(){confirmBox(t3("列印錯字本","列印错字本","Print mistake book"),
+ t3("錯字本會顯示大字同留空拆碼，答案頁喺最後。確認要預覽列印？",
+ "错字本会显示大字和留空拆码，答案页在最后。确认要预览列印？",
+ "The mistake book shows big characters with blank code lines; answers are on the last page. Preview for printing?"),
+ t3("確認預覽","确认预览","Confirm preview"),printMistakeBook)}
+function printMistakeBook(){var c=child(),chars=mistakeChars(c);
+ var area=document.getElementById("printArea");area.classList.remove("hidden");
+ area.innerHTML='<div class="card worksheet"><h2>📕 '+esc(c.name)+
+ ' 錯字本</h2><p>日期：'+todayStr()+'　慢慢嚟，填返每個字嘅拆碼，填唔到可以睇提示，唔使急。</p><div class="ws-grid">'+
+ chars.map(function(ch){return '<div class="ws-cell"><div class="ch" style="font-size:3.2rem">'+ch+
+  "</div><p>倉頡：＿＿＿＿<br>速成：＿＿<br>粵拼：＿＿＿＿</p></div>"}).join("")+"</div>"+
+ '<div class="ws-answers"><h3>答案頁（家長／老師保管）</h3><p>'+
+ chars.map(function(ch){return ch+"：倉頡 "+DICT[ch].code+"（"+codeRadicals(DICT[ch].code)+
+  "）／速成 "+quickCode(DICT[ch])+"／粵拼 "+DICT[ch].jp}).join("<br>")+
+ '</p></div><p class="no-print"><button class="btn-pink" onclick="printArea(\'ws\')">🖨️ '+
+ t3("預覽錯字本（瀏覽器列印）","预览错字本（浏览器列印）","Preview mistake book (browser print)")+
+ '</button> <button onclick="closePrintPreview()">'+t3("關閉預覽","关闭预览","Close preview")+
+ "</button></p></div>";area.scrollIntoView({behavior:"smooth"})}
+/* ---- 成就證書（里程碑） ---- */
+function milestones(c){normalizeP10Child(c);
+ var mastered=[...new Set([].concat(Object.keys(c.masteredBy.cj),Object.keys(c.masteredBy.sc)))].length;
+ var islands=ISLANDS.filter(function(_,i){return islandDone(c,i)}).length;
+ return[["first-island","🏝️",t3("完成第一座冒險島","完成第一座冒险岛","First adventure island completed"),islands>=1],
+ ["islands-6","⛵",t3("完成 6 座冒險島","完成 6 座冒险岛","6 adventure islands completed"),islands>=6],
+ ["chars-10","🔤",t3("認識 10 個字","认识 10 个字","10 characters learned"),mastered>=10],
+ ["chars-30","📚",t3("認識 30 個字","认识 30 个字","30 characters learned"),mastered>=30],
+ ["chars-60","🎓",t3("認識 60 個字","认识 60 个字","60 characters learned"),mastered>=60],
+ ["daily-7","🌞",t3("每日一字完成 7 次","每日一字完成 7 次","Character of the day ×7"),c.p10.daily.doneCount>=7],
+ ["duo-1","🤝",t3("雙人友誼寶箱開啟","双人友谊宝箱开启","Friendship treasure chest opened"),c.p10.duo.chests>=1],
+ ["lv5","🦊",t3("升到 LV.5 拆碼高手","升到 LV.5 拆码高手","Reached LV.5"),levelOf(c.xp)>=5]]}
+function certCard(c){normalizeP10Child(c);var ms=milestones(c);
+ var got=ms.filter(function(m){return m[3]});
+ return '<div class="card"><h2>🏅 '+t3("成就證書（里程碑）","成就证书（里程碑）","Achievement certificates (milestones)")+
+ "</h2><p class='muted'>"+t3("按里程碑生成可列印證書，唔顯示排名、唔顯示分數。學童名只存呢部裝置，家長確認先列印。",
+ "按里程碑生成可列印证书，不显示排名、不显示分数。学童名只存这部装置，家长确认才列印。",
+ "Printable milestone certificates with no ranking and no scores. The child's name stays on this device; parents confirm before printing.")+
+ '</p><label>'+t3("證書上嘅名字（只存本機）","证书上的名字（只存本机）","Name on certificate (on-device only)")+
+ '</label><input id="certName" maxlength="20" value="'+esc(c.p10.cert.name||c.name)+'">'+
+ '<div class="grid g2" style="margin-top:12px">'+ms.map(function(m){
+  return '<div class="p7-card"><div style="font-size:40px">'+m[1]+"</div><b>"+m[2]+"</b><br>"+
+  (m[3]?'<span class="tag">✓ '+t3("已達成","已达成","Achieved")+
+   '</span><p><button class="btn-sm btn-amber" onclick="confirmCert(\''+m[0]+'\')">🖨️ '+
+   t3("家長確認，預覽證書","家长确认，预览证书","Parent confirm & preview")+"</button></p>"
+   :'<span class="tag amber">'+t3("期待達成，慢慢嚟","期待达成，慢慢来","To look forward to — take your time")+"</span>")+
+  "</div>"}).join("")+"</div>"+
+ (got.length?"":'<p class="muted">'+t3("未有里程碑達成住，唔使急，每一步都係進步 🌈",
+ "未有里程碑达成，不用急，每一步都是进步 🌈",
+ "No milestone yet — no rush, every step is progress 🌈")+"</p>")+"</div>"}
+function confirmCert(id){var c=child();normalizeP10Child(c);
+ var el=document.getElementById("certName");
+ c.p10.cert.name=(el&&el.value.trim())||c.name;c.p10.cert.milestone=id;save();
+ confirmBox(t3("列印證書","列印证书","Print certificate"),
+  t3("證書只顯示名字、里程碑同日期，唔顯示排名分數。確認預覽？",
+  "证书只显示名字、里程碑和日期，不显示排名分数。确认预览？",
+  "The certificate shows only name, milestone and date — no ranking or scores. Preview?"),
+  t3("確認預覽","确认预览","Confirm preview"),function(){printMilestoneCert(id)})}
+function printMilestoneCert(id){var c=child();normalizeP10Child(c);
+ var m=milestones(c).find(function(x){return x[0]===id});if(!m)return;
+ var area=document.getElementById("printArea");area.classList.remove("hidden");
+ area.innerHTML='<div class="cert"><div style="font-size:72px">'+m[1]+
+ "</div><h2>🏅 小特工成就證書</h2><p>嘉許 <b style='font-size:1.6rem'>"+
+ esc(c.p10.cert.name||c.name)+"</b></p><p style='font-size:1.25rem'>"+m[2]+
+ "</p><p>嘗試、求助、休息都係成功嘅一部分，慢慢嚟都係進步。</p>"+
+ '<p class="muted">倉頡及速成小特工 · '+todayStr()+'</p></div>'+
+ '<p class="no-print center"><button class="btn-pink" onclick="printArea(\'cert\')">🖨️ '+
+ t3("預覽證書（瀏覽器列印）","预览证书（浏览器列印）","Preview certificate (browser print)")+
+ '</button> <button onclick="closePrintPreview()">'+t3("關閉預覽","关闭预览","Close preview")+
+ "</button></p>";area.scrollIntoView({behavior:"smooth"})}
+/* ---- 家長數據圖表 ---- */
+function chartSeries(c,days){var out=[];
+ for(var i=days-1;i>=0;i--){var d=todayStr(new Date(Date.now()-i*864e5));
+  var h=c.history[d]||{};
+  out.push({date:d,correct:h.correct||0,hints:h.hints||0,attempts:h.attempts||0})}
+ return out}
+function barChartSVG(series,key,color,label){var max=Math.max(1,...series.map(function(x){return x[key]}));
+ var w=560,h=170,bw=w/series.length;
+ var bars=series.map(function(x,i){var bh=Math.max(3,x[key]/max*(h-46));
+  return '<rect x="'+(i*bw+3)+'" y="'+(h-26-bh)+'" width="'+Math.max(3,bw-6)+
+  '" height="'+bh+'" rx="4" fill="'+color+'"><title>'+x.date+" "+label+" "+x[key]+"</title></rect>"+
+  (series.length<=7||i%5===0?'<text x="'+(i*bw+bw/2)+'" y="'+(h-8)+
+  '" text-anchor="middle" font-size="11" fill="currentColor">'+x.date.slice(5)+"</text>":"")+
+  (x[key]?'<text x="'+(i*bw+bw/2)+'" y="'+(h-30-bh)+
+  '" text-anchor="middle" font-size="11" font-weight="bold" fill="currentColor">'+x[key]+"</text>":"")}).join("");
+ return '<svg viewBox="0 0 '+w+" "+h+'" width="100%" role="img" aria-label="'+esc(label)+
+ '" style="max-width:640px;display:block">'+bars+"</svg>"}
+function familyMastery(c){return mnemonicFamilies().slice(0,4).map(function(f){
+ var pool=CHARS.filter(function(e){return e.code.split("").some(function(k){return f[1].indexOf(k)>=0})});
+ var got=pool.filter(function(e){return c.masteredBy.cj[e.ch]||c.masteredBy.sc[e.ch]}).length;
+ return{fam:f[0],icon:f[2],got:got,total:pool.length,
+  pct:pool.length?Math.round(got/pool.length*100):0}})}
+function chartsCard(c){normalizeP10Child(c);var days=c.p10.chartRange;
+ var s=chartSeries(c,days);
+ var totC=s.reduce(function(a,x){return a+x.correct},0);
+ var totH=s.reduce(function(a,x){return a+x.hints},0);
+ var fam=familyMastery(c);
+ return '<div class="card"><h2>📈 '+t3("家長數據圖表（個人趨勢）","家长数据图表（个人趋势）",
+ "Parent charts (personal trends)")+"</h2><p class='muted'>"+
+ t3("只睇自己嘅趨勢，唔同其他學童比較。圖表喺本機生成，唔上傳。",
+ "只看自己的趋势，不和其他学童比较。图表在本机生成，不上传。",
+ "Personal trends only, never compared with other children. Charts are generated on-device.")+
+ '</p><div class="chiprow"><button class="chip '+(days===7?"on":"")+
+ '" onclick="setChartRange(7)">'+t3("近 7 日","近 7 日","Last 7 days")+
+ '</button><button class="chip '+(days===30?"on":"")+'" onclick="setChartRange(30)">'+
+ t3("近 30 日","近 30 日","Last 30 days")+"</button></div>"+
+ "<h3>"+t3("練習量（完成題數）","练习量（完成题数）","Practice volume (questions completed)")+
+ " · "+t3("合計","合计","Total")+" "+totC+"</h3>"+
+ barChartSVG(s,"correct","#00796B",t3("完成題數","完成题数","Completed"))+
+ "<h3>"+t3("提示使用次數","提示使用次数","Hint usage")+" · "+t3("合計","合计","Total")+" "+totH+"</h3>"+
+ barChartSVG(s,"hints","#F59E0B",t3("提示次數","提示次数","Hints"))+
+ '<p class="small muted">'+t3("提示用多咗唔係退步，代表小朋友識求助；慢慢會變少。",
+ "提示用多了不是退步，代表小朋友会求助；慢慢会变少。",
+ "More hints is not going backwards — it means asking for help, and it eases over time.")+"</p>"+
+ "<h3>"+t3("字根家族掌握","字根家族掌握","Radical family mastery")+"</h3>"+
+ fam.map(function(f){return '<div class="fam-row"><div>'+f.icon+" <b>"+famLabel(f.fam)+
+  '</b></div><div class="progressline"><i style="width:'+f.pct+'%"></i></div><div>'+
+  f.got+" / "+f.total+" "+t3("字","字","chars")+"</div></div>"}).join("")+
+ '<p class="hgroup"><button onclick="exportChartReport()">⬇️ '+
+ t3("匯出圖表報告","导出图表报告","Export chart report")+
+ '</button><button onclick="copyChartReport()">📋 '+t3("複製報告","复制报告","Copy report")+
+ "</button></p></div>"}
+function setChartRange(d){var c=child();normalizeP10Child(c);
+ c.p10.chartRange=d===30?30:7;save();renderParent()}
+function chartReportText(c){normalizeP10Child(c);var days=c.p10.chartRange,s=chartSeries(c,days);
+ var fam=familyMastery(c);
+ return "倉頡及速成小特工 家長圖表報告（"+todayStr()+"，近 "+days+" 日）\n學童："+c.name+
+ "\n練習量合計："+s.reduce(function(a,x){return a+x.correct},0)+
+ " 題；提示使用合計："+s.reduce(function(a,x){return a+x.hints},0)+" 次\n"+
+ s.map(function(x){return x.date+" 完成 "+x.correct+" 題，提示 "+x.hints+" 次"}).join("\n")+
+ "\n字根家族掌握："+fam.map(function(f){return f.fam+" "+f.got+"/"+f.total}).join("；")+
+ "\n（個人趨勢，唔同其他學童比較；本機生成）"}
+function exportChartReport(){download("小特工圖表報告-"+todayStr()+".txt",
+ chartReportText(child()),"text/plain");
+ toast(t3("圖表報告下載好啦 📈","图表报告下载好了 📈","Chart report downloaded 📈"))}
+function copyChartReport(){var t=chartReportText(child());
+ if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){
+  toast(t3("報告複製好啦 📋","报告复制好了 📋","Report copied 📋"))});
+ else modal("<h2>"+t3("圖表報告","图表报告","Chart report")+"</h2><textarea rows='10'>"+
+  esc(t)+"</textarea><button class='btn-pink' onclick='closeModal()'>"+
+  t3("關閉","关闭","Close")+"</button>")}
+/* ---- 教學中心 ---- */
+function teachCard(c){return '<div class="card"><h2>🎓 '+
+ t3("教學中心（家長／老師）","教学中心（家长／老师）","Teaching centre (parents / teachers)")+
+ "</h2><p class='muted'>"+t3("首次引導、按角色任務卡同 FAQ；兒童一般模式唔增加負荷，呢度只喺家長區出現。",
+ "首次引导、按角色任务卡和 FAQ；儿童一般模式不增加负荷，这里只在家长区出现。",
+ "First-time guide, role task cards and FAQ. This lives in the parent zone only, so general mode for children stays light.")+
+ '</p><div class="grid g3">'+
+ '<div class="p7-card"><h3>👨‍👩‍👧 '+t3("家長任務卡","家长任务卡","Parent tasks")+"</h3><ol>"+
+ "<li>"+t3("每日陪玩一節（約 5 分鐘），讚具體一步。","每日陪玩一节（约 5 分钟），赞具体一步。","One short session a day (~5 min); praise a specific step.")+"</li>"+
+ "<li>"+t3("睇每日一字同明信片，唔追趕錯過嘅日子。","看每日一字和明信片，不追赶错过的日子。","Check the daily character and postcard; never chase missed days.")+"</li>"+
+ "<li>"+t3("每兩星期匯出一次備份。","每两星期导出一次备份。","Export a backup every two weeks.")+"</li></ol></div>"+
+ '<div class="p7-card"><h3>🧑‍🏫 '+t3("老師任務卡","老师任务卡","Teacher tasks")+"</h3><ol>"+
+ "<li>"+t3("進階模式匯入校本字表，未核對字會標示。","进阶模式导入校本字表，未核对字会标示。","Import school lists in Advanced mode; unverified characters are marked.")+"</li>"+
+ "<li>"+t3("列印口訣海報同錯字本派俾學童。","列印口诀海报和错字本派给学童。","Print the mnemonic poster and mistake books.")+"</li>"+
+ "<li>"+t3("用圖表睇個人趨勢，唔排名。","用图表看个人趋势，不排名。","Use charts for personal trends, never ranking.")+"</li></ol></div>"+
+ '<div class="p7-card"><h3>🌱 '+t3("學童陪同卡","学童陪同卡","Child companion card")+"</h3><ol>"+
+ "<li>"+t3("撳粉紅大掣開始，攰就休息。","按粉红大按钮开始，累就休息。","Tap the big pink button; rest when tired.")+"</li>"+
+ "<li>"+t3("提示隨時撳得，唔扣星。","提示随时可按，不扣星。","Hints are always allowed, no stars deducted.")+"</li>"+
+ "<li>"+t3("同拍檔玩雙人友誼模式開寶箱。","和拍档玩双人友谊模式开宝箱。","Play two-player friendship mode to open the chest.")+"</li></ol></div></div>"+
+ '<p class="hgroup"><button class="btn-teal" onclick="openTutorial()">🎓 '+
+ t3("重看首次引導","重看首次引导","Replay first-time guide")+
+ '</button><button onclick="printTeachSheet()">🖨️ '+
+ t3("一頁上手卡（列印）","一页上手卡（列印）","One-page starter card (print)")+"</button></p>"+
+ "<h3>❓ FAQ</h3>"+
+ [["答錯會唔會扣星？","唔會。成就星只升不跌，答錯會溫和俾線索，字會入錯字本慢慢重溫。"],
+  ["錯過每日一字點算？","唔扣、唔追。聽日有新一字，邊日嚟都歡迎。"],
+  ["自訂字表有未核對字點算？","會清楚標示「未核對，唔派碼」，唔會亂估倉頡碼；練習同工作紙只用已核對字。"],
+  ["新版本提示會唔會遮住答題？","唔會。提示係底部小卡，答題中唔彈；安靜／專注／減少動畫模式只顯示鈴鐺。"],
+  ["資料存喺邊？","全部存喺呢部裝置（localStorage），唔上傳；匯出備份唔包含 PIN 同 AI Key。"],
+  ["會唔會賣廣告？","永不賣廣告，兒童／SEN 程式零廣告。"]]
+ .map(function(q){return "<details><summary>"+q[0]+"</summary><p>"+q[1]+"</p></details>"}).join("")+
+ "</div>"}
+function printTeachSheet(){var area=document.getElementById("printArea");
+ area.classList.remove("hidden");
+ area.innerHTML='<div class="card worksheet"><h2>🎓 小特工一頁上手卡</h2>'+
+ "<ol style='font-size:1.15rem;line-height:1.9'>"+
+ "<li>🌱 一般模式：大字大掣，撳粉紅掣開始今日冒險。</li>"+
+ "<li>🌞 每日一字：拆碼、粵拼、例句，完成有明信片；錯過唔扣唔追。</li>"+
+ "<li>💡 提示隨時撳得，唔扣星；攰就撳休息。</li>"+
+ "<li>🃏 字根口訣卡：四大家族口訣，可列印海報貼書桌。</li>"+
+ "<li>🤝 雙人友誼模式：輪流合作，唔計分唔排名，一齊開寶箱。</li>"+
+ "<li>🔐 家長區（PIN）：圖表、錯字本、證書、自訂字表、備份。</li>"+
+ "<li>🔔 重要事項底部小卡提示，唔遮答題；安靜模式只顯示鈴鐺。</li></ol>"+
+ "<p>永不賣廣告 · 資料只存裝置 · 慢慢嚟，一步一步都係進步 🌈</p>"+
+ '<p class="no-print"><button class="btn-pink" onclick="printArea(\'ws\')">🖨️ '+
+ t3("預覽上手卡（瀏覽器列印）","预览上手卡（浏览器列印）","Preview starter card (browser print)")+
+ '</button> <button onclick="closePrintPreview()">'+t3("關閉預覽","关闭预览","Close preview")+
+ "</button></p></div>";area.scrollIntoView({behavior:"smooth"})}
+/* ---- 家長區 P10 彙總 ---- */
+function p10ParentHTML(c){normalizeP10();var p=p10();
+ return '<div class="card"><h2>🆕 '+t3("新版本與溫和提示","新版本与温和提示","Updates & gentle notices")+
+ '</h2><p id="updateInfo">'+esc(updateInfoText())+"</p><p class='muted'>"+
+ t3("檢查 GitHub Pages 線上版；有新版會底部小卡溫和提示，可一撳更新、稍後或跳過呢個版本。離線唔騷擾，答題中唔彈。",
+ "检查 GitHub Pages 线上版；有新版会底部小卡温和提示，可一按更新、稍后或跳过这个版本。离线不打扰，答题中不弹。",
+ "Checks the GitHub Pages version; updates appear as a gentle bottom card — update now, later, or skip. Silent offline and during questions.")+
+ '</p><p class="hgroup"><button class="btn-teal" onclick="checkUpdate(true)">🔍 '+
+ t3("檢查新版","检查新版","Check for updates")+'</button>'+
+ (p.update.latest&&verCmp(p.update.latest,APP_SEMVER)>0?
+  '<button class="btn-pink" onclick="applyUpdate(\''+p.update.latest+'\')">⬆️ '+
+  t3("更新到 v"+p.update.latest,"更新到 v"+p.update.latest,"Update to v"+p.update.latest)+"</button>":"")+
+ '<label style="margin:0"><input type="checkbox" style="width:auto;min-height:28px" '+
+ (p.popup.quiet?"checked":"")+' onchange="setPopupQuiet(this.checked)"> 🔕 '+
+ t3("安靜模式（只顯示鈴鐺）","安静模式（只显示铃铛）","Quiet mode (bell only)")+"</label></p>"+
+ '<p class="small muted">'+t3("溫和 pop-up：重溫到期、備份提醒、新版本、休息建議；同一事項一日只彈一次，可今日不再彈，唔遮答題舞台。",
+ "温和 pop-up：重温到期、备份提醒、新版本、休息建议；同一事项一日只弹一次，可今天不再弹，不遮答题舞台。",
+ "Gentle pop-ups: review due, backup, updates, rest. Each item at most once a day, mutable for today, never covering the stage.")+
+ "</p></div>"+
+ chartsCard(c)+mistakeBookCard(c)+certCard(c)+customListCard(c)+teachCard(c)}
+function initP10(){normalizeP10();refreshBell();
+ setTimeout(function(){p10DailyNotices();checkUpdate(false)},2500);
+ setInterval(function(){if(!popupBlocked())maybeShowPopup()},4000)}
+
 /* ============ 初始化 ============ */
 function renderAll(){renderHeader();markDirty();renderTab(currentTab)}
 setInterval(()=>{const c=child();if(c.settings.eyeRest&&Date.now()-restStart>c.settings.restMin*60000){restStart=Date.now();toast("👀 護眼提示：望吓遠處，休息吓眼睛，飲啖水。")}},60000);
 window.addEventListener("afterprint",()=>{document.body.classList.remove("print-cert","print-ws","print-report")});
-initP9();renderAll();save();applyI18n();if(!navigator.onLine)setTimeout(()=>toast("而家離線，唔使驚：已開啟嘅內容同進度照樣可用 🌈"),800);
+initP9();initP10();renderAll();refreshBell();save();applyI18n();if(!navigator.onLine)setTimeout(()=>toast("而家離線，唔使驚：已開啟嘅內容同進度照樣可用 🌈"),800);
 if(!child().onboarded)openSetup();else checkWelcomeBack();
 </script>
 </body>
