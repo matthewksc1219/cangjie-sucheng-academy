@@ -1,0 +1,10 @@
+{
+  "version": "10.1.0",
+  "released": "2026-12-22",
+  "url": "https://github.com/matthewksc1219/cangjie-sucheng-academy",
+  "notes": {
+    "zh-Hant": "新增家長一分鐘週報：家長專區頂部一眼睇到最近 7 日玩咗幾日、完成題數、用提示、休息、到期重溫同掌握字，附一步陪練建議同三語一鍵複製；全部本機計算、唔上傳、唔排名，今週未玩會溫和提示休息都係學習一部分。同步修正 version.json 與程式版本不一致。",
+    "zh-Hans": "新增家长一分钟周报：家长专区顶部一眼看到最近 7 日玩了几天、完成题数、用提示、休息、到期复习和掌握字，附一步陪练建议和三语一键复制；全部本机计算、不上传、不排名，本周未玩会温和提示休息也是学习一部分。同步修正 version.json 与程式版本不一致。",
+    "en": "Adds a one-minute parent weekly report at the top of the parent zone: days played in the last 7 days, questions completed, hints, rests, due reviews and mastered characters, with one gentle next step and trilingual copy; all computed on-device, nothing uploaded, no ranking, and a quiet week is met with a gentle rest-is-learning message. Also fixes version.json drifting from the app version."
+  }
+}

@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="倉頡小特工">
 <meta name="description" content="專為香港小學生及 SEN 學童設計的倉頡及速成互動學習 Web App：零挫敗雙軌學習、家長本機 AI 分析、可選 AI Agent、一般／進階雙模式、繁簡英三語，永不賣廣告。">
-<meta name="version" content="P10 v10.0.0 2026-12-19">
+<meta name="version" content="P10 v10.1.0 2026-12-22">
 <meta property="og:type" content="website">
 <meta property="og:title" content="倉頡及速成小特工">
 <meta property="og:description" content="香港 SEN 兒童倉頡／速成零挫敗雙軌學習，家長本機 AI 分析跟進。">
@@ -646,6 +646,25 @@ body.focusmode .mn-extra{display:none!important}
  .mn-grid{grid-template-columns:1fr 1fr}.popup-card{padding:14px}}
 @media print{.popup-card{display:none!important}.mn-grid{grid-template-columns:repeat(4,1fr)}}
 </style>
+<style id="overflow-guard">
+/* 移動端溢出防護（2026-12-19 統一標準）：唔畀任何元素撐闊頁面 */
+html,body{overflow-x:clip;max-width:100%}
+*,*::before,*::after{box-sizing:border-box}
+img,video,canvas,svg,iframe{max-width:100%}
+img,video{height:auto}
+pre{max-width:100%;overflow-x:auto}
+table{max-width:100%}
+input,select,textarea{max-width:100%}
+input[type="file"]{width:100%}
+label{max-width:100%}
+.modalbox,.dialog,[role="dialog"]{max-width:calc(100vw - 24px)}
+.bottom-nav,.bottomnav,.tabbar{padding-bottom:env(safe-area-inset-bottom)}
+@media (max-width:768px){
+  input,select,textarea{font-size:max(16px,1em) !important} /* 防 iOS 聚焦自動放大 */
+  header,.topbar,.headtools{flex-wrap:wrap}
+  .table-wrap,.table-responsive{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+}
+</style>
 </head>
 <body>
 <header>
@@ -676,7 +695,7 @@ body.focusmode .mn-extra{display:none!important}
    <option value="zh-Hans">简体中文</option>
    <option value="en">English</option>
   </select>
-  <span class="version-note">P10 · v10.0.0 · 2026-12-19 · 每日一字 · 口訣卡 · 本機 AI 分析離線可用</span><span id="bellSlot"></span>
+  <span class="version-note">P10 · v10.1.0 · 2026-12-22 · 每日一字 · 口訣卡 · 本機 AI 分析離線可用</span><span id="bellSlot"></span>
  </div>
 </header>
 <div class="wrap">
@@ -696,7 +715,7 @@ body.focusmode .mn-extra{display:none!important}
   <div id="printArea" class="print-area hidden"></div>
  </main>
  <p class="footer-note">出發啦，字根小特工！慢慢嚟，一步一步都係進步 🌈<br>
- <span class="small">版本 P10 · v10.0.0 · 更新日期 2026-12-19 · 一般／進階雙模式 · 繁簡英三語 · 本機 AI 分析離線可用；雲端 AI 為家長可選 · 永不賣廣告</span></p>
+ <span class="small">版本 P10 · v10.1.0 · 更新日期 2026-12-22 · 一般／進階雙模式 · 繁簡英三語 · 本機 AI 分析離線可用；雲端 AI 為家長可選 · 永不賣廣告</span></p>
  <noscript><div class="card center"><h2>需要啟用 JavaScript</h2><p>《倉頡及速成小特工》需要 JavaScript 先可以互動學習。請喺瀏覽器設定開啟 JavaScript，再重新載入。</p></div></noscript>
 </div>
 <div id="modalRoot"></div>
@@ -1670,6 +1689,68 @@ function parentDash(c){const xn=xpNext(c.xp);const due=dueReviews(c).length;
  ["今日心情 "+(c.moodLog[todayStr()]||"未 check-in"),"今日休息 "+(c.restLog[todayStr()]||0)+" 次"],
  ["⭐ "+c.stars+" 成就星","🪙 "+c.coins+" 魔法幣"]];
  return '<div class="dash" aria-label="家長儀表板">'+tiles.map(t=>'<div class="tile"><div class="num">'+esc(t[0])+'</div><div class="lab">'+esc(t[1])+"</div></div>").join("")+"</div>"}
+/* ===== 家長一分鐘週報 v10.1.0：最近 7 日本機生成，唔上傳、唔排名、零負面 ===== */
+function weeklyReportData(c,endStr,dueCount){
+ const end=endStr||todayStr();
+ const base=new Date(end+"T12:00:00");
+ const days=[];let correct=0,attempts=0,hints=0,rests=0,stars=0,daysActive=0;
+ for(let i=6;i>=0;i--){const d=new Date(base.getTime()-i*864e5);
+  const ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const h=(c.history&&c.history[ds])||{};
+  const cor=h.correct||0,att=(typeof h.attempts==="number"?h.attempts:cor);
+  correct+=cor;attempts+=att;hints+=h.hints||0;rests+=h.rests||0;stars+=h.stars||0;
+  if(cor>0||att>0)daysActive++;days.push(ds)}
+ const weak=[...new Set([].concat(Object.keys((c.weakBy&&c.weakBy.cj)||{}),Object.keys((c.weakBy&&c.weakBy.sc)||{})))];
+ return {from:days[0],to:days[6],daysActive:daysActive,correct:correct,attempts:attempts,
+  hints:hints,rests:rests,stars:stars,due:dueCount||0,weak:weak.slice(0,6),weakTotal:weak.length,
+  masteredCj:Object.keys((c.masteredBy&&c.masteredBy.cj)||{}).length,
+  masteredSc:Object.keys((c.masteredBy&&c.masteredBy.sc)||{}).length,
+  empty:daysActive===0}}
+function weeklyNextStep(c,d){
+ if(d.empty)return t3("今週休息咗都係學習一部分。想玩嗰陣，陪佢做 3 題就夠，唔使追趕 🌈",
+  "本周休息了也是学习的一部分。想玩的时候，陪他做 3 题就够，不用追赶 🌈",
+  "Resting this week is part of learning too. When ready, 3 questions together is plenty — no catching up needed 🌈");
+ if(d.due>0)return t3("下一步：陪佢溫和重溫到期嘅 1–2 個字就夠，唔使一次過做晒 🌱",
+  "下一步：陪他温和复习到期的 1–2 个字就够，不用一次过做完 🌱",
+  "Next step: gently review just 1–2 due characters together — no need to finish them all 🌱");
+ if(d.weakTotal>0)return t3("下一步：陪佢慢慢練待鞏固字「"+d.weak.slice(0,3).join("、")+"」，用提示完成都係成功 💪",
+  "下一步：陪他慢慢练待巩固字「"+d.weak.slice(0,3).join("、")+"」，用提示完成也是成功 💪",
+  "Next step: practise the consolidating characters \""+d.weak.slice(0,3).join(", ")+"\" slowly — finishing with hints counts as success 💪");
+ return t3("下一步：跟住今日冒險慢慢行，讚佢肯試同肯求助就係最好陪練 ⭐",
+  "下一步：跟着今日冒险慢慢走，称赞他肯试和肯求助就是最好陪练 ⭐",
+  "Next step: follow today's adventure at his pace — praising trying and asking for help is the best coaching ⭐")}
+function weeklyReportText(c){
+ const d=weeklyReportData(c,todayStr(),dueReviews(c).length);
+ const L=[
+  t3("💌 倉頡及速成小特工家長一分鐘週報","💌 仓颉及速成小特工家长一分钟周报","💌 Cangjie & Sucheng Little Agents — One-Minute Parent Weekly Report"),
+  t3("學童：","学童：","Child: ")+c.name+"（"+d.from+" – "+d.to+"）",
+  t3("玩咗 ","玩了 ","Played on ")+d.daysActive+t3(" 日 · 完成 "," 日 · 完成 "," days · completed ")+d.correct+t3(" 題 · 嘗試 "," 题 · 尝试 "," questions · attempted ")+d.attempts+t3(" 次"," 次"," times"),
+  t3("用提示 ","用提示 ","Hints used: ")+d.hints+t3(" 次 · 休息 "," 次 · 休息 "," · rests: ")+d.rests+t3(" 次 · 新增成就星 "," 次 · 新增成就星 "," · new achievement stars: ")+d.stars,
+  t3("掌握：倉頡 ","掌握：仓颉 ","Mastered: Cangjie ")+d.masteredCj+t3(" 字 · 速成 "," 字 · 速成 "," · Sucheng ")+d.masteredSc+t3(" 字 · 待鞏固 "," 字 · 待巩固 "," · consolidating: ")+d.weakTotal+t3(" 字 · 到期重溫 "," 字 · 到期复习 "," · due reviews: ")+d.due,
+  weeklyNextStep(c,d),
+  t3("（本機生成，唔上傳、唔排名；答錯唔扣星，休息都係努力一部分。）","（本机生成，不上传、不排名；答错不扣星，休息也是努力一部分。）","(Generated on-device, nothing uploaded, no ranking; wrong answers never lose stars, and rest is part of effort.)")];
+ return L.join("\n")}
+function copyWeeklyReport(){const t=weeklyReportText(child());
+ if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast(t3("週報複製好啦 💌","周报复制好了 💌","Weekly report copied 💌")));
+ else modal("<h2>"+t3("家長一分鐘週報","家长一分钟周报","One-Minute Parent Weekly Report")+"</h2><textarea rows='10'>"+esc(t)+"</textarea><button class='btn-pink' onclick='closeModal()'>"+t3("關閉","关闭","Close")+"</button>")}
+function parentWeeklyCard(c){
+ const d=weeklyReportData(c,todayStr(),dueReviews(c).length);
+ const tiles=[
+  [d.daysActive+" / 7",t3("最近 7 日玩咗幾日","最近 7 日玩了几天","Days played (last 7)")],
+  [String(d.correct),t3("完成題數","完成题数","Questions completed")],
+  [String(d.hints),t3("用提示次數（求助係成功）","用提示次数（求助是成功）","Hints used (asking is success)")],
+  [String(d.rests),t3("休息次數","休息次数","Rests taken")],
+  [String(d.due),t3("到期重溫字","到期复习字","Due review characters")],
+  [d.masteredCj+" / "+d.masteredSc,t3("掌握字（倉頡／速成）","掌握字（仓颉／速成）","Mastered (Cangjie / Sucheng)")]];
+ return '<div class="card" id="parentWeeklyCard"><h2>💌 '+t3("家長一分鐘週報（最近 7 日）","家长一分钟周报（最近 7 日）","One-Minute Parent Weekly Report (last 7 days)")+'</h2>'
+ +'<p class="muted">'+t3("一眼睇晒今週進步，只同自己比較，唔排名、唔上傳；答錯唔扣星，用提示同休息都係成功一部分。",
+   "一眼看完本周进步，只和自己比较，不排名、不上传；答错不扣星，用提示和休息也是成功一部分。",
+   "This week's progress at a glance — compared only with himself, no ranking, nothing uploaded; wrong answers never lose stars, and hints and rest count as success.")+'</p>'
+ +'<div class="dash" aria-label="'+t3("家長一分鐘週報","家长一分钟周报","One-minute parent weekly report")+'">'
+ +tiles.map(t=>'<div class="tile"><div class="num">'+esc(t[0])+'</div><div class="lab">'+esc(t[1])+'</div></div>').join("")+"</div>"
+ +(d.empty?'<p>'+t3("今週未玩都唔緊要，休息都係學習一部分 🌈","本周未玩也不要紧，休息也是学习一部分 🌈","A quiet week is fine — rest is part of learning 🌈")+'</p>':"")
+ +'<p><b>'+esc(weeklyNextStep(c,d))+'</b></p>'
+ +'<p><button class="btn-pink" onclick="copyWeeklyReport()">📋 '+t3("複製週報（三語跟介面）","复制周报（三语跟界面）","Copy weekly report")+'</button></p></div>'}
 function parentLearningCard(c){const due=dueReviews(c);const up=upcomingReviews(c,7);
 const fams=["哲理系","筆畫系","人身系","字形系","標點系"];
 const famRows=fams.map(f=>{const total=CHARS.filter(e=>e.code.split("").some(k=>FAM[k]===f)).length;
@@ -1817,7 +1898,7 @@ function renderParent(){const box=document.getElementById("tab-parent");
  const maxC=Math.max(1,...last7.map(x=>x.h.correct));
  const xpSources={};c.xpLog.forEach(l=>{xpSources[l.source]=(xpSources[l.source]||0)+l.amount});
  box.innerHTML=
- '<div class="card"><h2>🔐 家長專區</h2><p class="muted">進度強調個人進步，同自己上星期比較，唔與其他學童排名。家長區解鎖狀態唔會儲存，離開分頁會自動鎖定；匯出備份唔包含 PIN。</p><div class="hgroup"><button onclick="parentUnlocked=false;renderParent()">🔒 鎖定</button><button onclick="copySummary()">📋 複製全體子女進度摘要</button><button onclick="exportJSON()">💾 匯出 JSON 備份</button><label style="margin:0"><span class="tag amber" style="font-size:1rem;padding:.6rem 1rem">📥 匯入 JSON</span><input type="file" accept=".json" class="hidden" onchange="importJSON(this)"></label><button onclick="exportCSV()">⬇️ 匯出 CSV 學習紀錄</button></div></div>'+parentDash(c)+aiAnalysisCard(c)+p10ParentHTML(c)+(uiMode()==='advanced'?aiAgentCard(c):aiAgentTeaserCard(c))+advGroup(c)+
+ '<div class="card"><h2>🔐 家長專區</h2><p class="muted">進度強調個人進步，同自己上星期比較，唔與其他學童排名。家長區解鎖狀態唔會儲存，離開分頁會自動鎖定；匯出備份唔包含 PIN。</p><div class="hgroup"><button onclick="parentUnlocked=false;renderParent()">🔒 鎖定</button><button onclick="copySummary()">📋 複製全體子女進度摘要</button><button onclick="exportJSON()">💾 匯出 JSON 備份</button><label style="margin:0"><span class="tag amber" style="font-size:1rem;padding:.6rem 1rem">📥 匯入 JSON</span><input type="file" accept=".json" class="hidden" onchange="importJSON(this)"></label><button onclick="exportCSV()">⬇️ 匯出 CSV 學習紀錄</button></div></div>'+parentDash(c)+parentWeeklyCard(c)+aiAnalysisCard(c)+p10ParentHTML(c)+(uiMode()==='advanced'?aiAgentCard(c):aiAgentTeaserCard(c))+advGroup(c)+
  '<div class="card"><h2>👨‍👩‍👧 子女檔案管理</h2><div style="overflow-x:auto"><table><tr><th>學童</th><th>等級／稱號</th><th>成就星／魔法幣</th><th>通關島嶼</th><th>掌握字</th><th>待鞏固字</th><th>操作</th></tr>'+
  DB.children.map(x=>'<tr><td><b>'+esc(x.identity.avatar+" "+x.name)+"</b><br><span class='small muted'>"+(x.route==="cj"?"倉頡":"速成")+" · XP "+x.xp+'</span></td><td>LV.'+levelOf(x.xp)+" "+evolveOf(levelOf(x.xp))[3]+"</td><td>⭐ "+x.stars+"<br>🪙 "+x.coins+"</td><td>"+ISLANDS.filter((_,i)=>islandDone(x,i)).length+" / 18</td><td>倉頡 "+Object.keys(x.masteredBy.cj).length+" 字<br>速成 "+Object.keys(x.masteredBy.sc).length+" 字</td><td>"+([...new Set([].concat(Object.keys(x.weakBy.cj),Object.keys(x.weakBy.sc)))].map(ch=>esc(ch)+' <button class="btn-sm" onclick="markMastered(\''+esc(x.id)+"','"+esc(ch)+'\')">✓熟練</button>').join(" ")||"—")+'</td><td><button class="btn-sm" onclick="editChild(\''+esc(x.id)+'\')">編輯</button></td></tr>').join("")+'</table></div>'+
  '<div class="grid g3"><div><label>新增學童名字</label><input id="newChildName" placeholder="例如：三寶"></div><div><label>路線</label><select id="newChildRoute"><option value="cj">倉頡</option><option value="sc">速成</option></select></div><div><label>&nbsp;</label><button class="btn-pink" onclick="addChild()">＋ 新增子女</button></div></div></div>'+
@@ -3108,8 +3189,8 @@ function p7ReportHTML(c){
    原則：無 Key 本機分析完整可用；兒童介面只見下一小目標與具體讚賞；
    AI Agent 只喺家長專區進階模式，Key 只存裝置、匯出剔除、逐次同意先送匿名匯總；
    兒童／SEN 程式永不賣廣告。 */
-const APP_VERSION="P10 · v10.0.0";
-const APP_UPDATED="2026-12-19";
+const APP_VERSION="P10 · v10.1.0";
+const APP_UPDATED="2026-12-22";
 function normalizeP9(){
  if(!DB.ui||typeof DB.ui!=="object")DB.ui={mode:"general",lang:"zh-Hant"};
  if(DB.ui.mode!=="advanced")DB.ui.mode="general";
@@ -4067,7 +4148,7 @@ function advGroup(c){
 
 
 /* ===== P10：每日一字／口訣卡／自訂字表／錯字本／雙人友誼／證書／圖表／溫和 pop-up／教學中心／新版本提示 ===== */
-var APP_SEMVER="10.0.0",PAGES_URL="https://matthewksc1219.github.io/cangjie-sucheng-academy/";
+var APP_SEMVER="10.1.0",PAGES_URL="https://matthewksc1219.github.io/cangjie-sucheng-academy/";
 function normalizeP10Child(c){if(!c.p10||typeof c.p10!=="object")c.p10={};
  if(!c.p10.daily||typeof c.p10.daily!=="object")c.p10.daily={date:"",ch:"",done:false,doneCount:0};
  if(typeof c.p10.daily.doneCount!=="number")c.p10.daily.doneCount=0;
